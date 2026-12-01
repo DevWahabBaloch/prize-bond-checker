@@ -1,7 +1,8 @@
+import 'package:prize_bond_checking_app/config/strings/app_strings.dart';
 import 'package:flutter/widgets.dart';
 
 class IosPrivacyCover {
-  static final _proofPattern = RegExp(r'^[89ab][a-f0-9]{15}$');
+  static final _proofPattern = RegExp(AppStrings.frameProofPattern);
 
   int _latestGeneration = 0;
   String? _proof;

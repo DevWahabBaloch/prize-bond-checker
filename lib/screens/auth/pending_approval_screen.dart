@@ -1,3 +1,5 @@
+import 'package:prize_bond_checking_app/config/strings/account_strings.dart';
+import 'package:prize_bond_checking_app/config/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:prize_bond_checking_app/services/auth_service.dart';
 import 'landing_screen.dart';
@@ -21,17 +23,17 @@ class _PendingApprovalScreenState extends State<PendingApprovalScreen> {
       return;
     }
     final message = account?.id != widget.accountId
-        ? 'Sign in again to check this account.'
+        ? AccountStrings.signInAgainToCheckThisAccount
         : account!.isRejected
-        ? 'The administrator declined this account. Contact them to request another review.'
-        : 'Still waiting for admin approval…';
+        ? AccountStrings.theAdministratorDeclinedThisAccountContactThem
+        : AccountStrings.stillWaitingForAdminApproval;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFBFC),
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
@@ -58,15 +60,14 @@ class _PendingApprovalScreenState extends State<PendingApprovalScreen> {
               const SizedBox(height: 24),
 
               const Text(
-                'Awaiting Approval',
-                style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: Color(0xFF1F2937)),
+                AccountStrings.awaitingApproval,
+                style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
               ),
 
               const SizedBox(height: 10),
 
               Text(
-                'Your registration is awaiting local review. '
-                'You can check the approval status in the app.',
+                AccountStrings.yourRegistrationIsAwaitingLocalReviewYou,
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 14, color: Colors.grey[500], height: 1.5),
               ),
@@ -77,19 +78,19 @@ class _PendingApprovalScreenState extends State<PendingApprovalScreen> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF2D5BFF).withOpacity(0.08),
+                    color: AppColors.brandBlue.withOpacity(0.08),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.email_outlined, color: Color(0xFF2D5BFF), size: 18),
+                      const Icon(Icons.email_outlined, color: AppColors.brandBlue, size: 18),
                       const SizedBox(width: 8),
                       Flexible(
                         child: Text(
                           widget.email,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: Color(0xFF2D5BFF), fontWeight: FontWeight.w600, fontSize: 14),
+                          style: const TextStyle(color: AppColors.brandBlue, fontWeight: FontWeight.w600, fontSize: 14),
                         ),
                       ),
                     ],
@@ -110,17 +111,17 @@ class _PendingApprovalScreenState extends State<PendingApprovalScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
-                      'What happens next?',
-                      style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: Color(0xFF1F2937)),
+                      AccountStrings.whatHappensNext,
+                      style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: AppColors.textPrimary),
                     ),
                     const SizedBox(height: 14),
-                    _Step('1', 'Admin reviews your registration', const Color(0xFF2D5BFF)),
+                    _Step(AccountStrings.digitOne, AccountStrings.adminReviewsYourRegistration, AppColors.brandBlue),
                     const SizedBox(height: 10),
-                    _Step('2', 'Your approval status updates in the app', const Color(0xFF8B5CF6)),
+                    _Step(AccountStrings.digitTwo, AccountStrings.yourApprovalStatusUpdatesInTheApp, AppColors.brandPurple),
                     const SizedBox(height: 10),
-                    _Step('3', 'Open the app and enter your PIN', const Color(0xFF10B981)),
+                    _Step(AccountStrings.digitThree, AccountStrings.openTheAppAndEnterYourPin, const Color(0xFF10B981)),
                     const SizedBox(height: 10),
-                    _Step('4', 'Start checking your prize bonds!', const Color(0xFFF59E0B)),
+                    _Step(AccountStrings.digitFour, AccountStrings.startCheckingYourPrizeBonds, const Color(0xFFF59E0B)),
                   ],
                 ),
               ),
@@ -133,9 +134,9 @@ class _PendingApprovalScreenState extends State<PendingApprovalScreen> {
                 child: ElevatedButton.icon(
                   onPressed: _checkApproval,
                   icon: const Icon(Icons.refresh_rounded),
-                  label: const Text('Check Approval Status', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                  label: const Text(AccountStrings.checkApprovalStatus, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF2D5BFF),
+                    backgroundColor: AppColors.brandBlue,
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                     elevation: 0,
@@ -155,11 +156,11 @@ class _PendingApprovalScreenState extends State<PendingApprovalScreen> {
                     (route) => false,
                   ),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: const Color(0xFF2D5BFF),
-                    side: const BorderSide(color: Color(0xFF2D5BFF), width: 1.5),
+                    foregroundColor: AppColors.brandBlue,
+                    side: const BorderSide(color: AppColors.brandBlue, width: 1.5),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                   ),
-                  child: const Text('Back to Home', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                  child: const Text(AccountStrings.backToHome, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                 ),
               ),
 

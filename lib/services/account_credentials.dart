@@ -1,5 +1,8 @@
 import 'dart:convert';
 
+import 'package:prize_bond_checking_app/config/strings/account_strings.dart';
+import 'package:prize_bond_checking_app/config/strings/string_tokens.dart';
+import 'package:prize_bond_checking_app/config/app_config.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -17,10 +20,10 @@ class CredentialException implements Exception {
   bool get canRecover => problem != CredentialProblem.unavailable;
 
   String get message => switch (problem) {
-    CredentialProblem.missing => 'This account’s PIN key is missing. Ask the local administrator to recover the PIN.',
-    CredentialProblem.corrupted => 'This account’s PIN credential is damaged. Ask the local administrator to recover the PIN.',
-    CredentialProblem.invalidKeyMaterial => 'This account’s PIN key is invalid. Ask the local administrator to recover the PIN.',
-    CredentialProblem.unavailable => 'Device secure storage is unavailable. Unlock the device and try again.',
+    CredentialProblem.missing => AccountStrings.thisAccountsPinKeyIsMissingAsk,
+    CredentialProblem.corrupted => AccountStrings.thisAccountsPinCredentialIsDamagedAsk,
+    CredentialProblem.invalidKeyMaterial => AccountStrings.thisAccountsPinKeyIsInvalidAsk,
+    CredentialProblem.unavailable => AccountStrings.deviceSecureStorageIsUnavailableUnlockThe,
   };
 }
 
@@ -29,12 +32,14 @@ class AccountCredentials {
     aOptions: AndroidOptions(resetOnError: false),
     iOptions: IOSOptions(accessibility: KeychainAccessibility.unlocked_this_device),
   );
-  static const _androidKeys = MethodChannel('prize_bond/pin_keystore');
-  static const _androidVerifier = 'hmac-android-v3';
-  static const _sharedKeyName = 'prize_bond_pin_verifier_key_v1';
-  static final _digestPattern = RegExp(r'^[a-f0-9]{64}$');
+  static const _androidKeys = MethodChannel(AccountStrings.prizeBondPinKeystore);
+  static const _androidVerifier = AccountStrings.androidVerifier;
+  static const _sharedKeyName = AccountStrings.sharedKeyName;
+  static final _digestPattern = RegExp(AccountStrings.sha256HexPattern);
 
-  static bool isPin(String pin) => pin.length == 4 && RegExp(r'^\d{4}$').hasMatch(pin);
+  static final _pinDigits = RegExp(AccountStrings.digitsPattern);
+
+  static bool isPin(String pin) => pin.length == AppConfig.pinLength && _pinDigits.hasMatch(pin);
 
   static bool isLegacy(String verifier) => _digestPattern.hasMatch(verifier);
 
@@ -43,7 +48,7 @@ class AccountCredentials {
     final generation = const Uuid().v4();
     if (defaultTargetPlatform == TargetPlatform.android) {
       final result = await _androidMac(accountId, generation, pin: pin, create: true);
-      return '$_androidVerifier:$generation:${result.check}:${result.pinDigest}';
+      return '$_androidVerifier${StringTokens.colon}$generation${StringTokens.colon}${result.check}${StringTokens.colon}${result.pinDigest}';
     }
     final name = _accountKeyName(accountId, generation);
     final key = Hive.generateSecureKey();
@@ -54,7 +59,7 @@ class AccountCredentials {
     if (!_equal(sha256.convert(confirmedKey).toString(), fingerprint)) {
       throw const CredentialException(CredentialProblem.corrupted);
     }
-    return 'hmac-v2:$generation:$fingerprint:${_mac(key, accountId, generation, pin)}';
+    return '${AccountStrings.hmacV2Prefix}$generation${StringTokens.colon}$fingerprint${StringTokens.colon}${_mac(key, accountId, generation, pin)}';
   }
 
   static Future<void> checkCredential(String accountId, String verifier) async {
@@ -68,9 +73,9 @@ class AccountCredentials {
   }
 
   static Future<bool> _checkVerifier(String accountId, String verifier, {String? pin}) async {
-    final parts = verifier.split(':');
-    final v1 = parts.first == 'hmac-v1' && parts.length == 3;
-    final v2 = parts.first == 'hmac-v2' && parts.length == 4;
+    final parts = verifier.split(StringTokens.colon);
+    final v1 = parts.first == AccountStrings.hmacV1 && parts.length == 3;
+    final v2 = parts.first == AccountStrings.hmacV2Scheme && parts.length == 4;
     final android = parts.first == _androidVerifier && parts.length == 4;
     if ((!v1 && !v2 && !android) ||
         !Uuid.isValidUUID(fromString: parts[1]) ||
@@ -100,17 +105,17 @@ class AccountCredentials {
   }) async {
     if (defaultTargetPlatform != TargetPlatform.android) throw const CredentialException(CredentialProblem.missing);
     final result = await _useSecureStorage(
-      () => _androidKeys.invokeMapMethod<String, String>(create ? 'create' : 'read', {
-        'accountId': accountId,
-        'generation': generation,
-        'pin': pin,
+      () => _androidKeys.invokeMapMethod<String, String>(create ? AccountStrings.create : AccountStrings.read, {
+        AccountStrings.accountId: accountId,
+        AccountStrings.generation: generation,
+        AccountStrings.pin2: pin,
       }),
     );
     if (result == null) {
       throw CredentialException(create ? CredentialProblem.unavailable : CredentialProblem.missing);
     }
-    final check = result['check'];
-    final pinDigest = result['pinDigest'];
+    final check = result[AccountStrings.check];
+    final pinDigest = result[AccountStrings.pinDigest];
     if (check == null ||
         !_digestPattern.hasMatch(check) ||
         (pin != null && (pinDigest == null || !_digestPattern.hasMatch(pinDigest)))) {
@@ -119,7 +124,7 @@ class AccountCredentials {
     return (check: check, pinDigest: pinDigest);
   }
 
-  static String _accountKeyName(String id, String generation) => 'prize_bond_pin_verifier_key_v2_${id}_$generation';
+  static String _accountKeyName(String id, String generation) => '${AccountStrings.prizeBondPinVerifierKeyV2}$id${StringTokens.underscore}$generation';
 
   static Future<List<int>> _readKey(String name) async {
     final encoded = await _useSecureStorage(() => _storage.read(key: name));
@@ -140,11 +145,11 @@ class AccountCredentials {
     } on PlatformException catch (error) {
       final details = error.details;
       // The native plugins report decoding failures with the Keychain OSStatus or the Android exception type.
-      if (error.code == 'invalid-pin-key' ||
-          (error.code == 'Unexpected security result code' && details == -26275) ||
-          (error.code == 'Exception encountered' &&
+      if (error.code == AccountStrings.invalidPinKey ||
+          (error.code == AccountStrings.unexpectedSecurityResultCode && details == -26275) ||
+          (error.code == AccountStrings.exceptionEncountered &&
               details is String &&
-              (details.contains('javax.crypto.AEADBadTagException') || details.contains('javax.crypto.BadPaddingException')))) {
+              (details.contains(AccountStrings.javaxCryptoAeadbadTagException) || details.contains(AccountStrings.javaxCryptoBadPaddingException)))) {
         throw const CredentialException(CredentialProblem.corrupted);
       }
       throw const CredentialException(CredentialProblem.unavailable);
@@ -158,7 +163,7 @@ class AccountCredentials {
   }
 
   static String _mac(List<int> key, String accountId, String salt, String pin) {
-    return Hmac(sha256, key).convert(utf8.encode('$accountId:$salt:$pin')).toString();
+    return Hmac(sha256, key).convert(utf8.encode('$accountId${StringTokens.colon}$salt${StringTokens.colon}$pin')).toString();
   }
 
   static bool _equal(String left, String right) {

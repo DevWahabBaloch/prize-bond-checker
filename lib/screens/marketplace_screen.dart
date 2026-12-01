@@ -1,3 +1,6 @@
+import 'package:prize_bond_checking_app/config/strings/marketplace_strings.dart';
+import 'package:prize_bond_checking_app/config/strings/string_tokens.dart';
+import 'package:prize_bond_checking_app/config/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:prize_bond_checking_app/config/app_config.dart';
@@ -21,17 +24,17 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFBFC),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: Navigator.canPop(context)
             ? IconButton(
-                icon: const Icon(Icons.arrow_back, color: Color(0xFF1F2937)),
+                icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
                 onPressed: () => Navigator.pop(context),
               )
             : null,
-        title: const Text('Marketplace', style: TextStyle(color: Color(0xFF1F2937))),
+        title: const Text(MarketplaceStrings.marketplace, style: TextStyle(color: AppColors.textPrimary)),
       ),
       body: ListenableBuilder(
         listenable: _marketplace.changes,
@@ -48,9 +51,9 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _showPostListingDialog,
-        backgroundColor: const Color(0xFF2D5BFF),
+        backgroundColor: AppColors.brandBlue,
         icon: const Icon(Icons.add, color: Colors.white),
-        label: const Text('Post Listing', style: TextStyle(color: Colors.white)),
+        label: const Text(MarketplaceStrings.postListing, style: TextStyle(color: Colors.white)),
       ),
     );
   }
@@ -62,18 +65,18 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
         children: [
           Container(
             padding: const EdgeInsets.all(24),
-            decoration: const BoxDecoration(color: Color(0xFFEFF6FF), shape: BoxShape.circle),
-            child: const Icon(Icons.storefront_outlined, size: 64, color: Color(0xFF2D5BFF)),
+            decoration: const BoxDecoration(color: AppColors.blueTint, shape: BoxShape.circle),
+            child: const Icon(Icons.storefront_outlined, size: 64, color: AppColors.brandBlue),
           ),
           const SizedBox(height: 24),
           const Text(
-            'No listings yet',
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: Color(0xFF1F2937)),
+            MarketplaceStrings.noListingsYet,
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
           ),
           const SizedBox(height: 8),
           const Text(
-            'Be the first to post a prize bond for sale',
-            style: TextStyle(fontSize: 14, color: Color(0xFF6B7280)),
+            MarketplaceStrings.beTheFirstToPostAPrize,
+            style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
           ),
         ],
       ),
@@ -81,7 +84,7 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
   }
 
   Widget _buildListingCard(MarketplaceListing listing) {
-    final initials = listing.sellerName.isNotEmpty ? listing.sellerName[0].toUpperCase() : '?';
+    final initials = listing.sellerName.isNotEmpty ? listing.sellerName[0].toUpperCase() : StringTokens.questionMark;
     final postedAgo = _timeAgo(listing.postedDate);
 
     return Container(
@@ -102,7 +105,7 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
                   width: 50,
                   height: 50,
                   decoration: const BoxDecoration(
-                    gradient: LinearGradient(colors: [Color(0xFF2D5BFF), Color(0xFF8B5CF6)]),
+                    gradient: LinearGradient(colors: [AppColors.brandBlue, AppColors.brandPurple]),
                     shape: BoxShape.circle,
                   ),
                   child: Center(
@@ -119,16 +122,16 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
                     children: [
                       Text(
                         listing.sellerName,
-                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Color(0xFF1F2937)),
+                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
                       ),
                       Row(
                         children: [
-                          const Icon(Icons.location_on, size: 14, color: Color(0xFF6B7280)),
+                          const Icon(Icons.location_on, size: 14, color: AppColors.textSecondary),
                           const SizedBox(width: 4),
                           Flexible(
                             child: Text(
                               listing.location,
-                              style: const TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
+                              style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
                             ),
                           ),
                           const SizedBox(width: 12),
@@ -144,7 +147,7 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(colors: [Color(0xFFEFF6FF), Color(0xFFFAF5FF)]),
+                gradient: const LinearGradient(colors: [AppColors.blueTint, Color(0xFFFAF5FF)]),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Column(
@@ -156,14 +159,14 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text('Denomination', style: TextStyle(fontSize: 12, color: Color(0xFF6B7280))),
+                            const Text(MarketplaceStrings.denomination, style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                             const SizedBox(height: 4),
                             Text(
                               listing.denomination,
                               style: const TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF1F2937),
+                                color: AppColors.textPrimary,
                               ),
                             ),
                           ],
@@ -174,15 +177,15 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
-                            const Text('Quantity', style: TextStyle(fontSize: 12, color: Color(0xFF6B7280))),
+                            const Text(MarketplaceStrings.quantity, style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                             const SizedBox(height: 4),
                             Text(
-                              '${listing.quantity} bonds',
+                              '${listing.quantity}${MarketplaceStrings.bonds}',
                               textAlign: TextAlign.end,
                               style: const TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF1F2937),
+                                color: AppColors.textPrimary,
                               ),
                             ),
                           ],
@@ -197,11 +200,11 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       const Expanded(
-                        child: Text('Asking Price', style: TextStyle(fontSize: 14, color: Color(0xFF6B7280))),
+                        child: Text(MarketplaceStrings.askingPrice, style: TextStyle(fontSize: 14, color: AppColors.textSecondary)),
                       ),
                       Flexible(
                         child: Text(
-                          'Rs. ${listing.price.toStringAsFixed(2)}',
+                          '${MarketplaceStrings.rupeesPrefix}${listing.price.toStringAsFixed(2)}',
                           textAlign: TextAlign.end,
                           style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF10B981)),
                         ),
@@ -218,9 +221,9 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
                   child: ElevatedButton.icon(
                     onPressed: () => _showContactDialog(listing),
                     icon: const Icon(Icons.contact_page_outlined, size: 18),
-                    label: const Text('Contact Seller'),
+                    label: const Text(MarketplaceStrings.contactSeller),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF2D5BFF),
+                      backgroundColor: AppColors.brandBlue,
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -230,9 +233,9 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
                 if (listing.canRemove) ...[
                   const SizedBox(width: 8),
                   IconButton(
-                    tooltip: 'Remove listing',
+                    tooltip: MarketplaceStrings.removeListing,
                     onPressed: _removing.contains(listing.id) ? null : () => _removeListing(listing),
-                    icon: const Icon(Icons.delete_outline, color: Color(0xFFEF4444)),
+                    icon: const Icon(Icons.delete_outline, color: AppColors.error),
                     style: IconButton.styleFrom(
                       backgroundColor: const Color(0xFFFEF2F2),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -254,7 +257,7 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
       context: context,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Contact Seller'),
+        title: const Text(MarketplaceStrings.contactSeller),
         scrollable: true,
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -263,23 +266,23 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
             Text(listing.sellerName),
             const SizedBox(height: 12),
             if (number.isEmpty)
-              const Text('The seller did not include a phone number.')
+              const Text(MarketplaceStrings.theSellerDidNotIncludeAPhone)
             else ...[
-              Text('+92 $number'),
+              Text('${MarketplaceStrings.pakistanDialCodeWithSpace}$number'),
               const SizedBox(height: 12),
               ElevatedButton.icon(
-                onPressed: () => Navigator.pop(context, Uri(scheme: 'tel', path: '+92$number')),
+                onPressed: () => Navigator.pop(context, Uri(scheme: MarketplaceStrings.tel, path: '${MarketplaceStrings.pakistanDialCode}$number')),
                 icon: const Icon(Icons.call_rounded),
-                label: const Text('Call Seller'),
+                label: const Text(MarketplaceStrings.callSeller),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF10B981),
                   foregroundColor: Colors.white,
                 ),
               ),
               ElevatedButton.icon(
-                onPressed: () => Navigator.pop(context, Uri.https('wa.me', '/92$number')),
+                onPressed: () => Navigator.pop(context, Uri.https(MarketplaceStrings.waMe, '${MarketplaceStrings.pakistanPhonePathPrefix}$number')),
                 icon: const Icon(Icons.chat_rounded),
-                label: const Text('WhatsApp'),
+                label: const Text(MarketplaceStrings.whatsApp),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF25D366),
                   foregroundColor: Colors.white,
@@ -288,7 +291,7 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
             ],
           ],
         ),
-        actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Close'))],
+        actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text(MarketplaceStrings.close))],
       ),
     );
     if (target == null || !_active) return;
@@ -298,7 +301,7 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
     } catch (_) {
       // The device can decline the request or have no matching app.
     }
-    if (!launched) _showMessage('Could not open the contact app on this device.');
+    if (!launched) _showMessage(MarketplaceStrings.couldNotOpenTheContactAppOn);
   }
 
   Future<void> _removeListing(MarketplaceListing listing) async {
@@ -306,14 +309,14 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Remove Listing'),
-        content: const Text('Remove this listing from the marketplace?'),
+        title: const Text(MarketplaceStrings.removeListingTitle),
+        content: const Text(MarketplaceStrings.removeThisListingFromTheMarketplace),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text(MarketplaceStrings.cancel)),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
-            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFEF4444)),
-            child: const Text('Remove', style: TextStyle(color: Colors.white)),
+            style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
+            child: const Text(MarketplaceStrings.remove, style: TextStyle(color: Colors.white)),
           ),
         ],
       ),
@@ -322,11 +325,11 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
     setState(() => _removing.add(listing.id));
     try {
       await _marketplace.remove(_account, listing.id);
-      _showMessage('Listing removed.');
+      _showMessage(MarketplaceStrings.listingRemoved);
     } on MarketplaceException catch (error) {
       _showMessage(error.message);
     } catch (_) {
-      _showMessage('Could not remove the listing. Please try again.');
+      _showMessage(MarketplaceStrings.couldNotRemoveTheListingPleaseTry);
     } finally {
       if (mounted) setState(() => _removing.remove(listing.id));
     }
@@ -339,7 +342,7 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
       barrierDismissible: false,
       builder: (_) => _PostListingDialog(marketplace: _marketplace, account: _account),
     );
-    if (posted == true) _showMessage('Listing posted successfully.');
+    if (posted == true) _showMessage(MarketplaceStrings.listingPostedSuccessfully);
   }
 
   void _showMessage(String message) {
@@ -348,11 +351,11 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
 
   String _timeAgo(DateTime dt) {
     final diff = DateTime.now().difference(dt);
-    if (diff.inMinutes < 1) return 'Just now';
-    if (diff.inMinutes < 60) return '${diff.inMinutes}m ago';
-    if (diff.inHours < 24) return '${diff.inHours}h ago';
-    if (diff.inDays == 1) return 'Yesterday';
-    return '${diff.inDays}d ago';
+    if (diff.inMinutes < 1) return MarketplaceStrings.justNow;
+    if (diff.inMinutes < 60) return '${diff.inMinutes}${MarketplaceStrings.mAgo}';
+    if (diff.inHours < 24) return '${diff.inHours}${MarketplaceStrings.hAgo}';
+    if (diff.inDays == 1) return MarketplaceStrings.yesterday;
+    return '${diff.inDays}${MarketplaceStrings.dAgo}';
   }
 }
 
@@ -406,7 +409,7 @@ class _PostListingDialogState extends State<_PostListingDialog> {
     } on MarketplaceException catch (error) {
       _postFailed(error.message);
     } catch (_) {
-      _postFailed('Could not post the listing. Your draft is still here. Please try again.');
+      _postFailed(MarketplaceStrings.couldNotPostTheListingYourDraft);
     }
   }
 
@@ -430,33 +433,33 @@ class _PostListingDialogState extends State<_PostListingDialog> {
       canPop: !_posting,
       child: AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Post New Listing'),
+        title: const Text(MarketplaceStrings.postNewListing),
         scrollable: true,
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Signed-in accounts on this device can see this listing and any contact details you add.'),
+            const Text(MarketplaceStrings.signedInAccountsOnThisDeviceCan),
             const SizedBox(height: 12),
-            TextField(controller: _name, enabled: !_posting, decoration: _field('Your Name', Icons.person_outline)),
+            TextField(controller: _name, enabled: !_posting, decoration: _field(MarketplaceStrings.yourName, Icons.person_outline)),
             const SizedBox(height: 12),
             TextField(
               controller: _phone,
               enabled: !_posting,
               keyboardType: TextInputType.phone,
-              decoration: _field('Phone Number (optional)', Icons.phone_outlined),
+              decoration: _field(MarketplaceStrings.phoneNumberOptional, Icons.phone_outlined),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: _location,
               enabled: !_posting,
-              decoration: _field('City / Location', Icons.location_on_outlined),
+              decoration: _field(MarketplaceStrings.cityLocation, Icons.location_on_outlined),
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
               initialValue: _denomination,
               isExpanded: true,
-              decoration: _field('Denomination'),
+              decoration: _field(MarketplaceStrings.denomination),
               items: AppConfig.denominations
                   .map((value) => DropdownMenuItem(value: value, child: Text(value)))
                   .toList(),
@@ -467,14 +470,14 @@ class _PostListingDialogState extends State<_PostListingDialog> {
               controller: _quantity,
               enabled: !_posting,
               keyboardType: TextInputType.number,
-              decoration: _field('Quantity'),
+              decoration: _field(MarketplaceStrings.quantity),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: _price,
               enabled: !_posting,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: _field('Asking Price per bond (Rs.)'),
+              decoration: _field(MarketplaceStrings.askingPricePerBondRs),
             ),
           ],
         ),
@@ -484,11 +487,11 @@ class _PostListingDialogState extends State<_PostListingDialog> {
               liveRegion: true,
               child: Text(error, style: TextStyle(color: Theme.of(context).colorScheme.error)),
             ),
-          TextButton(onPressed: _posting ? null : () => Navigator.pop(context), child: const Text('Cancel')),
+          TextButton(onPressed: _posting ? null : () => Navigator.pop(context), child: const Text(MarketplaceStrings.cancel)),
           ElevatedButton(
             onPressed: _posting ? null : _post,
-            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF2D5BFF)),
-            child: Text(_posting ? 'Posting…' : 'Post Listing', style: const TextStyle(color: Colors.white)),
+            style: ElevatedButton.styleFrom(backgroundColor: AppColors.brandBlue),
+            child: Text(_posting ? MarketplaceStrings.posting : MarketplaceStrings.postListing, style: const TextStyle(color: Colors.white)),
           ),
         ],
       ),

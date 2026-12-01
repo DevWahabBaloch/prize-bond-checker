@@ -1,3 +1,7 @@
+import 'package:prize_bond_checking_app/config/strings/app_strings.dart';
+import 'package:prize_bond_checking_app/config/strings/string_tokens.dart';
+import 'package:prize_bond_checking_app/config/app_config.dart';
+import 'package:prize_bond_checking_app/config/app_colors.dart';
 import 'package:prize_bond_checking_app/services/draw_service.dart';
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
@@ -27,7 +31,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   late final _storage = AuthService.requireStorage();
 
-  String _userName = 'User';
+  String _userName = AppStrings.user;
   bool _isLoading = true;
 
   @override
@@ -54,9 +58,9 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFBFC),
+      backgroundColor: AppColors.background,
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator(color: Color(0xFF2D5BFF)))
+          ? const Center(child: CircularProgressIndicator(color: AppColors.brandBlue))
           : LayoutBuilder(
               builder: (context, constraints) {
                 final width = constraints.maxWidth;
@@ -147,7 +151,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return Container(
       decoration: const BoxDecoration(
         gradient: LinearGradient(
-          colors: [Color(0xFF2D5BFF), Color(0xFF8B5CF6)],
+          colors: [AppColors.brandBlue, AppColors.brandPurple],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -166,7 +170,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Welcome back,', style: TextStyle(color: Colors.white.withOpacity(0.9), fontSize: 14)),
+                    Text(AppStrings.welcomeBack, style: TextStyle(color: Colors.white.withOpacity(0.9), fontSize: 14)),
                     const SizedBox(height: 4),
                     Text(
                       _userName,
@@ -197,10 +201,10 @@ class _HomeScreenState extends State<HomeScreen> {
                         child: Container(
                           width: 16,
                           height: 16,
-                          decoration: const BoxDecoration(color: Color(0xFFEF4444), shape: BoxShape.circle),
+                          decoration: const BoxDecoration(color: AppColors.error, shape: BoxShape.circle),
                           child: Center(
                             child: Text(
-                              unreadCount > 9 ? '9+' : '$unreadCount',
+                              unreadCount > 9 ? AppStrings.overflowBadgeLabel : '$unreadCount',
                               style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
                             ),
                           ),
@@ -228,19 +232,21 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: TextField(
                         style: const TextStyle(color: Colors.white),
                         decoration: InputDecoration(
-                          hintText: 'Search prize bond number...',
+                          hintText: AppStrings.searchPrizeBondNumber,
                           hintStyle: TextStyle(color: Colors.white.withOpacity(0.7)),
                           border: InputBorder.none,
                           isDense: true,
                         ),
                         onSubmitted: (value) {
-                          final digits = value.replaceAll(RegExp(r'[^0-9]'), '');
+                          final digits = value.replaceAll(RegExp(AppStrings.nonDigitPattern), StringTokens.empty);
                           if (digits.isNotEmpty) {
                             Navigator.push(
                               context,
                               MaterialPageRoute(
                                 builder: (_) =>
-                                    CheckBondScreen(initialBondNumber: digits.length >= 6 ? digits.substring(0, 6) : digits),
+                                    CheckBondScreen(initialBondNumber: digits.length >= AppConfig.bondNumberLength
+                                        ? digits.substring(0, AppConfig.bondNumberLength)
+                                        : digits),
                               ),
                             );
                           }
@@ -265,9 +271,9 @@ class _HomeScreenState extends State<HomeScreen> {
         Expanded(
           child: _buildActionCard(
             icon: Icons.search,
-            title: 'Check Bond',
-            subtitle: 'Search by number',
-            gradient: const LinearGradient(colors: [Color(0xFF2D5BFF), Color(0xFF8B5CF6)]),
+            title: AppStrings.checkBond,
+            subtitle: AppStrings.searchByNumber,
+            gradient: const LinearGradient(colors: [AppColors.brandBlue, AppColors.brandPurple]),
             isGradient: false,
             isTablet: isTablet,
             onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CheckBondScreen())),
@@ -277,9 +283,9 @@ class _HomeScreenState extends State<HomeScreen> {
         Expanded(
           child: _buildActionCard(
             icon: Icons.qr_code_scanner,
-            title: 'Scan Bond',
-            subtitle: 'Use camera',
-            gradient: const LinearGradient(colors: [Color(0xFF2D5BFF), Color(0xFF8B5CF6)]),
+            title: AppStrings.scanBond,
+            subtitle: AppStrings.useCamera,
+            gradient: const LinearGradient(colors: [AppColors.brandBlue, AppColors.brandPurple]),
             isGradient: true,
             isTablet: isTablet,
             onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ScannerScreen())),
@@ -337,7 +343,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   style: TextStyle(
                     fontSize: titleSize,
                     fontWeight: FontWeight.w600,
-                    color: isGradient ? Colors.white : const Color(0xFF1F2937),
+                    color: isGradient ? Colors.white : AppColors.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -345,7 +351,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   subtitle,
                   style: TextStyle(
                     fontSize: subtitleSize,
-                    color: isGradient ? Colors.white.withOpacity(0.8) : const Color(0xFF6B7280),
+                    color: isGradient ? Colors.white.withOpacity(0.8) : AppColors.textSecondary,
                   ),
                 ),
               ],
@@ -372,11 +378,11 @@ class _HomeScreenState extends State<HomeScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'My Bonds',
-                style: TextStyle(fontSize: isTablet ? 22 : 20, fontWeight: FontWeight.bold, color: const Color(0xFF1F2937)),
+                AppStrings.myBonds,
+                style: TextStyle(fontSize: isTablet ? 22 : 20, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
               ),
               Container(
-                decoration: BoxDecoration(color: const Color(0xFFEFF6FF), borderRadius: BorderRadius.circular(20)),
+                decoration: BoxDecoration(color: AppColors.blueTint, borderRadius: BorderRadius.circular(20)),
                 child: Material(
                   color: Colors.transparent,
                   child: InkWell(
@@ -386,11 +392,11 @@ class _HomeScreenState extends State<HomeScreen> {
                       padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                       child: Row(
                         children: [
-                          Icon(Icons.add, size: 16, color: Color(0xFF2D5BFF)),
+                          Icon(Icons.add, size: 16, color: AppColors.brandBlue),
                           SizedBox(width: 4),
                           Text(
-                            'Add New',
-                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFF2D5BFF)),
+                            AppStrings.addNew,
+                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.brandBlue),
                           ),
                         ],
                       ),
@@ -405,7 +411,7 @@ class _HomeScreenState extends State<HomeScreen> {
             valueListenable: _storage.bonds,
             builder: (context, PrivateRecords<Bond> box, _) {
               if (box.isEmpty) {
-                return _buildEmptyState(Icons.bookmark_border_rounded, 'No bonds saved yet — tap Add New');
+                return _buildEmptyState(Icons.bookmark_border_rounded, AppStrings.noBondsSavedYetTapAddNew);
               }
               final bonds = box.values.toList().reversed.take(2).toList();
               return Column(
@@ -429,22 +435,22 @@ class _HomeScreenState extends State<HomeScreen> {
     Color statusColor;
     Color statusBg;
 
-    if (status == 'Won') {
+    if (status == AppStrings.won) {
       statusColor = const Color(0xFF059669);
       statusBg = const Color(0xFFD1FAE5);
-    } else if (status == 'No Win') {
+    } else if (status == AppStrings.noWin) {
       statusColor = const Color(0xFFF59E0B);
       statusBg = const Color(0xFFFEF3C7);
     } else {
-      statusColor = const Color(0xFF2D5BFF);
-      statusBg = const Color(0xFFEFF6FF);
+      statusColor = AppColors.brandBlue;
+      statusBg = AppColors.blueTint;
     }
 
     return Container(
       decoration: BoxDecoration(
-        gradient: const LinearGradient(colors: [Color(0xFFF9FAFB), Color(0xFFEFF6FF)]),
+        gradient: const LinearGradient(colors: [Color(0xFFF9FAFB), AppColors.blueTint]),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        border: Border.all(color: AppColors.border),
       ),
       padding: EdgeInsets.all(isTablet ? 18 : 16),
       child: Row(
@@ -455,7 +461,7 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               Text(
                 number,
-                style: TextStyle(fontSize: isTablet ? 20 : 18, fontWeight: FontWeight.w600, fontFamily: 'monospace'),
+                style: TextStyle(fontSize: isTablet ? 20 : 18, fontWeight: FontWeight.w600, fontFamily: AppStrings.monospace),
               ),
               const SizedBox(height: 4),
               Text(denomination),
@@ -465,7 +471,7 @@ class _HomeScreenState extends State<HomeScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(color: statusBg, borderRadius: BorderRadius.circular(12)),
             child: Text(
-              status == 'Active' ? 'Active' : status,
+              status == AppStrings.active ? AppStrings.active : status,
               style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: statusColor),
             ),
           ),
@@ -491,27 +497,27 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               Flexible(
                 child: Text(
-                  'Recent Sample Draws',
-                  style: TextStyle(fontSize: isTablet ? 22 : 20, fontWeight: FontWeight.bold, color: const Color(0xFF1F2937)),
+                  AppStrings.recentSampleDraws,
+                  style: TextStyle(fontSize: isTablet ? 22 : 20, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
                 ),
               ),
               TextButton(
                 onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const DrawsScreen())),
                 child: const Text(
-                  'View All',
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFF2D5BFF)),
+                  AppStrings.viewAll,
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.brandBlue),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 16),
           ValueListenableBuilder(
-            valueListenable: Hive.box<DrawResult>('draws').listenable(),
+            valueListenable: Hive.box<DrawResult>(DrawService.boxName).listenable(),
             builder: (context, Box<DrawResult> box, _) {
               final completed = DrawService().getCompleted().reversed.take(3).toList();
 
               if (completed.isEmpty) {
-                return _buildEmptyState(Icons.history_rounded, 'No completed draws yet');
+                return _buildEmptyState(Icons.history_rounded, AppStrings.noCompletedDrawsYet);
               }
 
               return Column(
@@ -539,7 +545,7 @@ class _HomeScreenState extends State<HomeScreen> {
           end: Alignment.centerRight,
         ),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        border: Border.all(color: AppColors.border),
       ),
       padding: EdgeInsets.all(isTablet ? 18 : 16),
       child: Column(
@@ -553,10 +559,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   children: [
                     Text(
                       denom,
-                      style: TextStyle(fontSize: isTablet ? 17 : 16, fontWeight: FontWeight.w600, color: const Color(0xFF1F2937)),
+                      style: TextStyle(fontSize: isTablet ? 17 : 16, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
                     ),
                     const SizedBox(height: 4),
-                    Text('$city • $date', style: const TextStyle(fontSize: 12, color: Color(0xFF6B7280))),
+                    Text('$city${StringTokens.bulletSeparator}$date', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                   ],
                 ),
               ),
@@ -573,7 +579,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     Icon(Icons.emoji_events, size: 14, color: Colors.white),
                     SizedBox(width: 4),
                     Text(
-                      'Winner',
+                      AppStrings.winner,
                       style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.white),
                     ),
                   ],
@@ -588,7 +594,7 @@ class _HomeScreenState extends State<HomeScreen> {
             decoration: BoxDecoration(color: Colors.white.withOpacity(0.6), borderRadius: BorderRadius.circular(8)),
             child: Text(
               winner,
-              style: const TextStyle(fontSize: 14, fontFamily: 'monospace', color: Color(0xFF6B7280)),
+              style: const TextStyle(fontSize: 14, fontFamily: AppStrings.monospace, color: AppColors.textSecondary),
             ),
           ),
         ],
@@ -603,7 +609,7 @@ class _HomeScreenState extends State<HomeScreen> {
       decoration: BoxDecoration(
         color: const Color(0xFFF9FAFB),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         children: [

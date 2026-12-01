@@ -1,3 +1,5 @@
+import 'package:prize_bond_checking_app/config/strings/string_tokens.dart';
+import 'package:prize_bond_checking_app/config/strings/account_strings.dart';
 import 'package:hive/hive.dart';
 
 part 'user_profile_model.g.dart';
@@ -65,7 +67,7 @@ class UserProfile extends HiveObject {
     ..isRejected = isRejected ?? this.isRejected;
 
   String get fullName {
-    final joined = '$firstName $lastName'.trim();
-    return joined.isEmpty ? 'User' : joined;
+    final joined = '$firstName${StringTokens.space}$lastName'.trim();
+    return joined.isEmpty ? AccountStrings.user : joined;
   }
 }

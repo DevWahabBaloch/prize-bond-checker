@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:prize_bond_checking_app/config/strings/account_strings.dart';
 import 'package:hive/hive.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -79,7 +80,7 @@ class AuthAttempts {
 
   _AttemptState _legacyState(SharedPreferences prefs, String key) {
     try {
-      final until = prefs.getInt('${key}_until') ?? 0;
+      final until = prefs.getInt('$key${AccountStrings.until}') ?? 0;
       // Legacy deadlines used wall time only. Honor a recorded lock once on migration.
       if (until != 0) return _AttemptState(_limit, until);
       final count = prefs.getInt(key) ?? 0;

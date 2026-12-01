@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:prize_bond_checking_app/config/strings/app_strings.dart';
+import 'package:prize_bond_checking_app/config/app_colors.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -37,7 +39,7 @@ Future<void> _openLocalStorage() async {
   _registerAdapter(NotificationModelAdapter());
   _registerAdapter(ListingAdapter());
   _registerAdapter(UserProfileAdapter());
-  await Hive.openBox<DrawResult>('draws');
+  await Hive.openBox<DrawResult>(DrawService.boxName);
   await MarketplaceService.openStorage();
   await AuthService.openAccounts();
 }
@@ -52,7 +54,7 @@ class PrizeBondApp extends StatefulWidget {
 }
 
 class _PrizeBondAppState extends State<PrizeBondApp> with WidgetsBindingObserver {
-  static const _privacyChannel = MethodChannel('prize_bond/session_privacy');
+  static const _privacyChannel = MethodChannel(AppStrings.prizeBondSessionPrivacy);
   var _navigatorKey = GlobalKey<NavigatorState>();
   var _messengerKey = GlobalKey<ScaffoldMessengerState>();
   bool _ready = false;
@@ -81,16 +83,16 @@ class _PrizeBondAppState extends State<PrizeBondApp> with WidgetsBindingObserver
 
   Future<void> _handleNativeCover(MethodCall call) async {
     final cover = _iosCover!;
-    if (call.method == 'coverReleased') {
+    if (call.method == AppStrings.coverReleased) {
       final generation = call.arguments;
       if (generation is int && cover.presentationConfirmed(generation)) setState(() {});
       return;
     }
-    if (call.method != 'awaitSafeFrame') return;
+    if (call.method != AppStrings.awaitSafeFrame) return;
     if (call.arguments case {
-      'generation': final int generation,
-      'requiresLock': final bool requiresLock,
-      'proof': final String proof,
+      AppStrings.generation: final int generation,
+      AppStrings.requiresLock: final bool requiresLock,
+      AppStrings.proof: final String proof,
     }) {
       if (!cover.request(generation, proof)) return;
       // The native request and Flutter's lifecycle events use different channels.
@@ -165,18 +167,18 @@ class _PrizeBondAppState extends State<PrizeBondApp> with WidgetsBindingObserver
               excluding: masked,
               child: Offstage(offstage: masked, child: child),
             ),
-            if (_covered) const ColoredBox(key: ValueKey('session-privacy-cover'), color: Color(0xFFFAFBFC)),
+            if (_covered) const ColoredBox(key: ValueKey(AppStrings.sessionPrivacyCover), color: AppColors.background),
             if (proof != null) IosPrivacyFrame(proof: proof),
           ],
         );
       },
-      title: 'Prize Bond Checking App',
+      title: AppStrings.prizeBondCheckingApp,
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF2D5BFF), brightness: Brightness.light),
-        fontFamily: 'Inter',
+        colorScheme: ColorScheme.fromSeed(seedColor: AppColors.brandBlue, brightness: Brightness.light),
+        fontFamily: AppStrings.inter,
         useMaterial3: true,
-        scaffoldBackgroundColor: const Color(0xFFFAFBFC),
+        scaffoldBackgroundColor: AppColors.background,
         appBarTheme: const AppBarTheme(backgroundColor: Colors.transparent, elevation: 0, scrolledUnderElevation: 0),
       ),
       home: _ready
@@ -229,13 +231,13 @@ class _StartupRouterState extends State<_StartupRouter> {
         unawaited(DrawReminderService().start());
       });
     } catch (error, stackTrace) {
-      debugPrint('App startup failed: $error');
+      debugPrint('${AppStrings.appStartupFailed}$error');
       debugPrintStack(stackTrace: stackTrace, maxFrames: 6);
       if (mounted) {
         setState(() {
           _startupError = error is DrawImportFailure
-              ? 'Could not import the simulated draw catalog. Please retry.'
-              : 'Could not open the app. Please try again.';
+              ? AppStrings.couldNotImportTheSimulatedDrawCatalog
+              : AppStrings.couldNotOpenTheAppPleaseTry;
         });
       }
     }
@@ -244,14 +246,14 @@ class _StartupRouterState extends State<_StartupRouter> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFBFC),
+      backgroundColor: AppColors.background,
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.account_balance_wallet, size: 64, color: Color(0xFF2D5BFF)),
+              const Icon(Icons.account_balance_wallet, size: 64, color: AppColors.brandBlue),
               const SizedBox(height: 24),
               if (_startupError != null) ...[
                 Text(_startupError!, textAlign: TextAlign.center),
@@ -261,10 +263,10 @@ class _StartupRouterState extends State<_StartupRouter> {
                     setState(() => _startupError = null);
                     unawaited(_start());
                   },
-                  child: const Text('Retry'),
+                  child: const Text(AppStrings.retry),
                 ),
               ] else
-                const CircularProgressIndicator(color: Color(0xFF2D5BFF)),
+                const CircularProgressIndicator(color: AppColors.brandBlue),
             ],
           ),
         ),

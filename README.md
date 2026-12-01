@@ -55,6 +55,18 @@ flutter build ios --debug --no-codesign
 
 The Android APK is at `build/app/outputs/flutter-apk/app-debug.apk`. The unsigned iOS build is at `build/ios/iphoneos/Runner.app`. Select your development team in Xcode's Runner signing settings and use `flutter run -d <device-id>` for an iPhone installation. Camera OCR needs a physical device. The pinned iOS ML Kit binaries require a physical iPhone for the demo on Apple Silicon.
 
+### Check asset references
+
+Run **Tasks: Run Task → Flutter Asset Check** in VS Code. From the terminal, run the equivalent commands after resolving the app's Flutter dependencies:
+
+```bash
+cd tool/asset_check
+dart pub get --enforce-lockfile
+dart run flutter_asset_check ../..
+```
+
+The separate Dart tools package keeps the checker's analyzer dependencies independent of the Flutter app. The scan covers supported asset references under the app's `lib/` directory.
+
 ### Demo workflow
 
 1. Use the administrator setup below to approve a demo account, then sign in with its PIN.

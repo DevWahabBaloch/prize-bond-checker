@@ -1,5 +1,8 @@
 import 'dart:convert';
 
+import 'package:prize_bond_checking_app/config/strings/notifications_strings.dart';
+import 'package:prize_bond_checking_app/config/strings/string_tokens.dart';
+import 'package:prize_bond_checking_app/config/app_colors.dart';
 import 'package:crypto/crypto.dart';
 import 'package:awesome_notifications/awesome_notifications.dart' hide NotificationModel;
 
@@ -33,6 +36,11 @@ class AppNotification {
 enum NotificationType { win, newDraw, resultsAvailable, general }
 
 class NotificationService {
+  static const drawChannelKey = NotificationsStrings.drawChannelKey;
+  static const _winChannelKey = NotificationsStrings.winChannelKey;
+  static const _generalChannelKey = NotificationsStrings.generalChannelKey;
+  static const _resultsChannelKey = NotificationsStrings.resultsChannelKey;
+
   static final NotificationService _instance = NotificationService._internal();
 
   factory NotificationService() => _instance;
@@ -125,47 +133,47 @@ class NotificationService {
     try {
       await _initializeDeviceNotifications();
     } catch (error, stackTrace) {
-      debugPrint('Device notifications could not start: $error\n$stackTrace');
+      debugPrint('${NotificationsStrings.deviceNotificationsCouldNotStart}$error${StringTokens.newLine}$stackTrace');
     }
   }
 
   Future<bool> _initializeChannels() async {
     _deviceNotificationsReady = await AwesomeNotifications().initialize(null, [
       NotificationChannel(
-        channelKey: 'win_channel',
-        channelName: 'Prize Bond Wins',
-        channelDescription: 'Notifications when your bond wins a prize',
+        channelKey: _winChannelKey,
+        channelName: NotificationsStrings.prizeBondWins,
+        channelDescription: NotificationsStrings.notificationsWhenYourBondWinsAPrize,
         defaultPrivacy: NotificationPrivacy.Private,
-        defaultColor: const Color(0xFF2D5BFF),
+        defaultColor: AppColors.brandBlue,
         importance: NotificationImportance.High,
         channelShowBadge: true,
         ledColor: Colors.yellow,
       ),
 
       NotificationChannel(
-        channelKey: 'draw_channel',
-        channelName: 'Draw Announcements',
-        channelDescription: 'Upcoming draw schedules and reminders',
+        channelKey: drawChannelKey,
+        channelName: NotificationsStrings.drawAnnouncements,
+        channelDescription: NotificationsStrings.upcomingDrawSchedulesAndReminders,
         defaultPrivacy: NotificationPrivacy.Private,
-        defaultColor: const Color(0xFF8B5CF6),
+        defaultColor: AppColors.brandPurple,
         importance: NotificationImportance.Default,
         channelShowBadge: true,
       ),
 
       NotificationChannel(
-        channelKey: 'results_channel',
-        channelName: 'Results Available',
-        channelDescription: 'Notifications when new draw results are published',
+        channelKey: _resultsChannelKey,
+        channelName: NotificationsStrings.resultsAvailable,
+        channelDescription: NotificationsStrings.notificationsWhenNewDrawResultsArePublished,
         defaultColor: const Color(0xFF059669),
         importance: NotificationImportance.Default,
         channelShowBadge: true,
       ),
 
       NotificationChannel(
-        channelKey: 'general_channel',
-        channelName: 'Account Updates',
-        channelDescription: 'General account and app status notifications',
-        defaultColor: const Color(0xFF2D5BFF),
+        channelKey: _generalChannelKey,
+        channelName: NotificationsStrings.accountUpdates,
+        channelDescription: NotificationsStrings.generalAccountAndAppStatusNotifications,
+        defaultColor: AppColors.brandBlue,
         importance: NotificationImportance.Default,
         channelShowBadge: true,
       ),
@@ -179,23 +187,23 @@ class NotificationService {
     final prefs = await SharedPreferences.getInstance();
     await _dismissLegacyPrivateAlerts(device, prefs);
 
-    const permissionKey = 'device_notification_permission_requested';
-    final alreadyRequested = prefs.getBool(permissionKey) ?? prefs.getBool('draw_notif_seeded') ?? false;
+    const permissionKey = NotificationsStrings.permissionKey;
+    final alreadyRequested = prefs.getBool(permissionKey) ?? prefs.getBool(NotificationsStrings.drawNotifSeeded) ?? false;
     if (!alreadyRequested && !await device.isNotificationAllowed() && await prefs.setBool(permissionKey, true)) {
       await device.requestPermissionToSendNotifications();
     }
   }
 
   Future<void> _dismissLegacyPrivateAlerts(AwesomeNotifications device, SharedPreferences prefs) async {
-    const migrationKey = 'legacy_private_device_alerts_dismissed_v2';
+    const migrationKey = NotificationsStrings.migrationKey;
     if (prefs.getBool(migrationKey) == true) return;
 
     try {
-      await device.dismissNotificationsByChannelKey('win_channel');
-      await device.dismissNotificationsByChannelKey('general_channel');
+      await device.dismissNotificationsByChannelKey(_winChannelKey);
+      await device.dismissNotificationsByChannelKey(_generalChannelKey);
       await prefs.setBool(migrationKey, true);
     } catch (error) {
-      debugPrint('Could not dismiss the legacy device alerts: $error');
+      debugPrint('${NotificationsStrings.couldNotDismissTheLegacyDeviceAlerts}$error');
     }
   }
 
@@ -206,15 +214,15 @@ class NotificationService {
       if (!await device.isNotificationAllowed() || !AuthService.canUseStorage(account)) return;
       final preferences = await AuthService.getAllNotifPrefs(account);
       final allowed = switch (type) {
-        NotificationType.win => preferences['win'] == true,
-        NotificationType.newDraw || NotificationType.resultsAvailable => preferences['draw'] == true,
+        NotificationType.win => preferences[NotificationsStrings.win2] == true,
+        NotificationType.newDraw || NotificationType.resultsAvailable => preferences[NotificationsStrings.draw2] == true,
         NotificationType.general => true,
       };
-      if (preferences['all'] == true && allowed && AuthService.canUseStorage(account)) {
+      if (preferences[NotificationsStrings.all2] == true && allowed && AuthService.canUseStorage(account)) {
         await device.createNotification(content: content);
       }
     } catch (error, stackTrace) {
-      debugPrint('Device notification could not be delivered: $error\n$stackTrace');
+      debugPrint('${NotificationsStrings.deviceNotificationCouldNotBeDelivered}$error${StringTokens.newLine}$stackTrace');
     }
   }
 
@@ -244,7 +252,7 @@ class NotificationService {
       return;
     }
     if (!AuthService.canUseStorage(account)) return;
-    final digest = sha256.convert(utf8.encode('${account.accountId}|${model.id}')).toString();
+    final digest = sha256.convert(utf8.encode('${account.accountId}${StringTokens.pipe}${model.id}')).toString();
     await _deliverToDevice(
       account,
       type,
@@ -269,22 +277,22 @@ class NotificationService {
   }) async {
     if (!AuthService.canUseStorage(account)) return;
     if (eventId != null) {
-      final legacyBody = 'Bond #$bondNumber ($denomination) won a prize in the draw held in $city!';
+      final legacyBody = '${NotificationsStrings.bond}$bondNumber${StringTokens.spaceOpenParen}$denomination${NotificationsStrings.wonAPrizeInTheDrawHeld}$city${StringTokens.exclamationMark}';
       if (account.notifications.values.any(
         (notice) => notice.typeIndex == _indexFromType(NotificationType.win) && notice.body == legacyBody,
       )) {
         return;
       }
     }
-    final draw = drawNumber == null ? 'a draw' : 'Draw #$drawNumber';
+    final draw = drawNumber == null ? NotificationsStrings.aDraw : '${NotificationsStrings.drawNumberPrefix}$drawNumber';
     await _publishDrawNotice(
       account,
       type: NotificationType.win,
-      title: '🎉 Congratulations! You Won!',
-      body: 'Bond #$bondNumber ($denomination) matched a prize in $draw held in $city. ${AppConfig.simulatedResultsLabel}.',
-      channel: 'win_channel',
-      deviceTitle: 'Saved bond update',
-      deviceBody: 'Unlock the app to view your account notification.',
+      title: NotificationsStrings.congratulationsYouWon,
+      body: '${NotificationsStrings.bond}$bondNumber${StringTokens.spaceOpenParen}$denomination${NotificationsStrings.matchedAPrizeIn}$draw${NotificationsStrings.heldIn}$city${StringTokens.periodSpace}${AppConfig.simulatedResultsLabel}${StringTokens.period}',
+      channel: _winChannelKey,
+      deviceTitle: NotificationsStrings.savedBondUpdate,
+      deviceBody: NotificationsStrings.unlockTheAppToViewYourAccount,
       category: NotificationCategory.Reminder,
       eventId: eventId,
     );
@@ -297,14 +305,14 @@ class NotificationService {
     required String city,
     String? eventId,
   }) {
-    final body = 'Sample $denomination draw scheduled for $date in $city.';
+    final body = '${NotificationsStrings.sample}$denomination${NotificationsStrings.drawScheduledFor}$date${NotificationsStrings.inText}$city${StringTokens.period}';
     return _publishDrawNotice(
       account,
       type: NotificationType.newDraw,
-      title: '📅 New Draw Announced',
+      title: NotificationsStrings.newDrawAnnounced,
       body: body,
-      channel: 'draw_channel',
-      deviceTitle: '📅 New Draw Announced',
+      channel: drawChannelKey,
+      deviceTitle: NotificationsStrings.newDrawAnnounced,
       deviceBody: body,
       category: NotificationCategory.Event,
       eventId: eventId,
@@ -313,14 +321,14 @@ class NotificationService {
 
   Future<void> recordDrawReminder(AccountStorage account, DrawResult draw, int notificationId) async {
     if (!AuthService.canUseStorage(account)) return;
-    final key = 'draw-reminder:$notificationId';
+    final key = '${NotificationsStrings.drawReminder}$notificationId';
     await account.notifications.addIfAbsent(
       key,
       NotificationModel()
         ..id = key
         ..typeIndex = _indexFromType(NotificationType.newDraw)
-        ..title = '📅 Draw Reminder Set'
-        ..body = 'Reminder set for the sample ${draw.denomination} draw on ${draw.drawDate} in ${draw.city}.'
+        ..title = NotificationsStrings.drawReminderSet
+        ..body = '${NotificationsStrings.reminderSetForTheSample}${draw.denomination}${NotificationsStrings.drawOn}${draw.drawDate}${NotificationsStrings.inText}${draw.city}${StringTokens.period}'
         ..timestamp = DateTime.now()
         ..isRead = false,
     );
@@ -333,14 +341,14 @@ class NotificationService {
     required String city,
     String? eventId,
   }) {
-    final body = 'Simulated $denomination results for $date ($city) are available. Tap to check your bonds.';
+    final body = '${NotificationsStrings.simulated}$denomination${NotificationsStrings.resultsFor}$date${StringTokens.spaceOpenParen}$city${NotificationsStrings.areAvailableTapToCheckYourBonds}';
     return _publishDrawNotice(
       account,
       type: NotificationType.resultsAvailable,
-      title: '📋 Results Available',
+      title: NotificationsStrings.resultsAvailableNotice,
       body: body,
-      channel: 'results_channel',
-      deviceTitle: '📋 Results Available',
+      channel: _resultsChannelKey,
+      deviceTitle: NotificationsStrings.resultsAvailableNotice,
       deviceBody: body,
       category: NotificationCategory.Status,
       eventId: eventId,

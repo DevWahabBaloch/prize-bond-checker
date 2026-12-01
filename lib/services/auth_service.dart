@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:prize_bond_checking_app/config/strings/account_strings.dart';
+import 'package:prize_bond_checking_app/config/strings/string_tokens.dart';
 import 'package:flutter/foundation.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -66,7 +68,7 @@ class AdminAccess {
   }
 
   void _requireOpen() {
-    if (!isOpen) throw const AccountException('Open Admin Access again to continue.');
+    if (!isOpen) throw const AccountException(AccountStrings.openAdminAccessAgainToContinue);
   }
 
   List<AccountProfile> get accounts => isOpen ? AuthService._users.values.map(AccountProfile._).toList() : [];
@@ -80,10 +82,10 @@ class AdminAccess {
 }
 
 class AuthService {
-  static const _selectedKey = 'selected_account_id_v2';
-  static const _adminVerifier = String.fromEnvironment('FYP_ADMIN_VERIFIER');
+  static const _selectedKey = AccountStrings.selectedKey;
+  static const _adminVerifier = String.fromEnvironment(AccountStrings.fypAdminVerifier);
   static const _uuid = Uuid();
-  static const _notificationPrefs = ['all', 'win', 'draw', 'marketplace'];
+  static const _notificationPrefs = [AccountStrings.all, AccountStrings.win, AccountStrings.draw, AccountStrings.marketplace];
 
   static Future<void> _operations = Future.value();
   static String? _selectedId;
@@ -93,7 +95,7 @@ class AuthService {
   static bool _foreground = true;
   static int _epoch = 0;
 
-  static Box<UserProfile> get _users => Hive.box<UserProfile>('users');
+  static Box<UserProfile> get _users => Hive.box<UserProfile>(AccountStrings.users);
 
   static bool _writingCredential = false;
   static final _storageRevocations = StreamController<AccountStorage>.broadcast(sync: true);
@@ -102,7 +104,7 @@ class AuthService {
 
   static Future<void> openAccounts() async {
     await Hive.openBox<UserProfile>(
-      'users',
+      AccountStrings.users,
       // Keep Hive 2.2's ordinary compaction thresholds for non-credential writes.
       compactionStrategy: (entries, deleted) => !_writingCredential && deleted > 60 && deleted / entries > 0.15,
     );
@@ -127,12 +129,12 @@ class AuthService {
 
   static bool get hasAdminAccess => _admin != null;
 
-  static AccountStorage requireStorage() => _unlocked ?? (throw const AccountException('Unlock your account first.'));
+  static AccountStorage requireStorage() => _unlocked ?? (throw const AccountException(AccountStrings.unlockYourAccountFirst));
 
   static bool canUseStorage(AccountStorage storage) => identical(_unlocked, storage);
 
   static void _requireStorage(AccountStorage storage) {
-    if (!canUseStorage(storage)) throw const AccountException('Unlock your account again to continue.');
+    if (!canUseStorage(storage)) throw const AccountException(AccountStrings.unlockYourAccountAgainToContinue);
   }
 
   static void lockForBackground() {
@@ -156,7 +158,7 @@ class AuthService {
 
   static void _requireForeground(int epoch) {
     if (!_foreground || epoch != _epoch) {
-      throw const AccountException('The app was locked. Authenticate again to continue.');
+      throw const AccountException(AccountStrings.theAppWasLockedAuthenticateAgainTo);
     }
   }
 
@@ -169,7 +171,7 @@ class AuthService {
 
   static String _normalizeEmail(String email) => email.trim().toLowerCase();
 
-  static bool isValidEmail(String email) => RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email.trim());
+  static bool isValidEmail(String email) => RegExp(AccountStrings.emailPattern).hasMatch(email.trim());
 
   static UserProfile? _findByEmail(String email) {
     final normalized = _normalizeEmail(email);
@@ -206,8 +208,8 @@ class AuthService {
       return;
     }
 
-    final legacyEmail = prefs.getString('current_user_email');
-    final legacyUser = prefs.getBool('is_logged_in') == true && legacyEmail != null ? _findByEmail(legacyEmail) : null;
+    final legacyEmail = prefs.getString(AccountStrings.currentUserEmail);
+    final legacyUser = prefs.getBool(AccountStrings.isLoggedIn) == true && legacyEmail != null ? _findByEmail(legacyEmail) : null;
     await _saveSelection(legacyUser?.id);
   });
 
@@ -215,13 +217,13 @@ class AuthService {
     try {
       final prefs = await SharedPreferences.getInstance();
       if (epoch != null) _requireForeground(epoch);
-      if (!await prefs.setString(_selectedKey, id ?? '')) {
-        throw const AccountException('Could not save the account selection.');
+      if (!await prefs.setString(_selectedKey, id ?? StringTokens.empty)) {
+        throw const AccountException(AccountStrings.couldNotSaveTheAccountSelection);
       }
     } on AccountException {
       rethrow;
     } catch (_) {
-      throw const AccountException('Could not save the account selection.');
+      throw const AccountException(AccountStrings.couldNotSaveTheAccountSelection);
     }
     _selectedId = id;
     if (epoch != null) _requireForeground(epoch);
@@ -253,9 +255,9 @@ class AuthService {
     final epoch = _epoch;
     return _change(() async {
       _requireForeground(epoch);
-      if (!isValidEmail(email)) throw const AccountException('Enter a valid email address.');
+      if (!isValidEmail(email)) throw const AccountException(AccountStrings.enterAValidEmailAddress);
       if (_findByEmail(email) != null) {
-        throw const AccountException('An account already uses this email. Sign in to continue.');
+        throw const AccountException(AccountStrings.anAccountAlreadyUsesThisEmailSign);
       }
       _validatePin(pin);
       final id = _uuid.v4();
@@ -268,7 +270,7 @@ class AuthService {
         ..pinHash = await AccountCredentials.create(id, pin)
         ..address = address.trim()
         ..city = city.trim()
-        ..role = 'Normal User'
+        ..role = AccountStrings.normalUser
         ..isApproved = false
         ..registeredAt = DateTime.now();
       _requireForeground(epoch);
@@ -291,23 +293,23 @@ class AuthService {
       _requireForeground(epoch);
       final account = _findById(_selectedId);
       if (account == null || account.id != id || !account.isApproved || account.isRejected) {
-        throw const AccountException('This account is unavailable. Sign in again or check its approval.');
+        throw const AccountException(AccountStrings.thisAccountIsUnavailableSignInAgain);
       }
       final prefs = await SharedPreferences.getInstance();
-      return _verify('pin_attempts_$id', epoch, prefs, () async {
+      return _verify('${AccountStrings.pinAttempts}$id', epoch, prefs, () async {
         if (!await AccountCredentials.matches(id, account.pinHash, pin)) return null;
         _requireForeground(epoch);
         if (AccountCredentials.isLegacy(account.pinHash)) {
           final updated = account.copyWith(pinHash: await AccountCredentials.create(id, pin));
           _requireForeground(epoch);
           await _commitCredential(account.key as Object, updated);
-          final legacyEmail = prefs.getString('user_email');
+          final legacyEmail = prefs.getString(AccountStrings.userEmail);
           if (_foreground &&
               epoch == _epoch &&
               legacyEmail != null &&
               _normalizeEmail(legacyEmail) == _normalizeEmail(account.email) &&
-              prefs.getString('user_pin') == account.pinHash) {
-            await prefs.remove('user_pin');
+              prefs.getString(AccountStrings.userPin) == account.pinHash) {
+            await prefs.remove(AccountStrings.userPin);
           }
         }
         _requireForeground(epoch);
@@ -320,18 +322,18 @@ class AuthService {
     final epoch = _epoch;
     return _change(() async {
       _requireForeground(epoch);
-      if (!RegExp(r'^[a-f0-9]{64}$').hasMatch(_adminVerifier)) {
-        throw const AccountException('Admin access needs to be configured for this build.');
+      if (!RegExp(AccountStrings.sha256HexPattern).hasMatch(_adminVerifier)) {
+        throw const AccountException(AccountStrings.adminAccessNeedsToBeConfiguredFor);
       }
       final prefs = await SharedPreferences.getInstance();
-      return _verify('local_admin_attempts', epoch, prefs, () async {
+      return _verify(AccountStrings.localAdminAttempts, epoch, prefs, () async {
         return AccountCredentials.matchesDigest(_adminVerifier, passphrase) ? AdminAccess._() : null;
       }, (access) => _admin = access);
     });
   }
 
   static Future<AuthAttempts> _getAttempts() async =>
-      _attempts ??= AuthAttempts(await Hive.openBox<String>('auth_attempts_v1', crashRecovery: false));
+      _attempts ??= AuthAttempts(await Hive.openBox<String>(AccountStrings.authAttemptsV1, crashRecovery: false));
 
   static Future<T?> _verify<T>(
     String key,
@@ -356,22 +358,22 @@ class AuthService {
       publish(result);
       return result;
     } on AttemptLockout {
-      throw const AccountException('Too many attempts. Wait one minute and try again.');
+      throw const AccountException(AccountStrings.tooManyAttemptsWaitOneMinuteAnd);
     } on AttemptPersistenceFailure {
-      throw const AccountException('Could not save authentication attempts. Try again when device storage is available.');
+      throw const AccountException(AccountStrings.couldNotSaveAuthenticationAttemptsTryAgain);
     } on HiveError {
-      throw const AccountException('Could not access local storage. Try again when device storage is available.');
+      throw const AccountException(AccountStrings.couldNotAccessLocalStorageTryAgain);
     }
   }
 
   static void _validatePin(String pin) {
-    if (!AccountCredentials.isPin(pin)) throw const AccountException('Enter exactly four PIN digits.');
+    if (!AccountCredentials.isPin(pin)) throw const AccountException(AccountStrings.enterExactlyFourPinDigits);
   }
 
   static Future<void> _setApproval(AdminAccess admin, String id, {required bool approved}) => _change(() async {
     admin._requireOpen();
     final account = _findById(id);
-    if (account == null || account.isApproved) throw const AccountException('This account is no longer pending review.');
+    if (account == null || account.isApproved) throw const AccountException(AccountStrings.thisAccountIsNoLongerPendingReview);
     await _users.put(account.key, account.copyWith(isApproved: approved, isRejected: !approved));
     if (!approved || !admin.isOpen) return;
     try {
@@ -382,13 +384,13 @@ class AuthService {
           ..id = _uuid.v4()
           ..typeIndex =
               3 // General notification, using the existing inbox encoding.
-          ..title = 'Account Approved'
-          ..body = 'Your account has been approved. You can now sign in with your PIN.'
+          ..title = AccountStrings.accountApproved
+          ..body = AccountStrings.yourAccountHasBeenApprovedYouCan
           ..timestamp = DateTime.now()
           ..isRead = false,
       );
     } catch (_) {
-      debugPrint('Could not add account approval to the inbox.');
+      debugPrint(AccountStrings.couldNotAddAccountApprovalToThe);
     }
   });
 
@@ -397,7 +399,7 @@ class AuthService {
     _validatePin(newPin);
     final account = _findById(id);
     if (account == null || !account.isApproved || account.isRejected) {
-      throw const AccountException('Only an approved account can have its PIN reset.');
+      throw const AccountException(AccountStrings.onlyAnApprovedAccountCanHaveIts);
     }
     try {
       await AccountCredentials.checkCredential(id, account.pinHash);
@@ -412,9 +414,9 @@ class AuthService {
     if (!admin.isOpen) return;
     try {
       final attempts = await _getAttempts();
-      if (admin.isOpen) await attempts.clear('pin_attempts_$id');
+      if (admin.isOpen) await attempts.clear('${AccountStrings.pinAttempts}$id');
     } catch (_) {
-      debugPrint('The PIN was reset. Existing retry limits remain in effect.');
+      debugPrint(AccountStrings.thePinWasResetExistingRetryLimits);
     }
   });
 
@@ -427,19 +429,19 @@ class AuthService {
   }) => _change(() async {
     _requireStorage(storage);
     final account = _findById(storage.accountId);
-    if (account == null) throw const AccountException('This account is unavailable.');
-    if (!isValidEmail(email)) throw const AccountException('Enter a valid email address.');
+    if (account == null) throw const AccountException(AccountStrings.thisAccountIsUnavailable);
+    if (!isValidEmail(email)) throw const AccountException(AccountStrings.enterAValidEmailAddress);
     final duplicate = _findByEmail(email);
     if (duplicate != null && duplicate.id != account.id) {
-      throw const AccountException('An account already uses this email.');
+      throw const AccountException(AccountStrings.anAccountAlreadyUsesThisEmail);
     }
-    final parts = name.trim().split(RegExp(r'\s+'));
-    if (parts.first.isEmpty) throw const AccountException('Enter your name.');
+    final parts = name.trim().split(RegExp(AccountStrings.whitespacePattern));
+    if (parts.first.isEmpty) throw const AccountException(AccountStrings.enterYourName);
     await _users.put(
       account.key,
       account.copyWith(
         firstName: parts.first,
-        lastName: parts.skip(1).join(' '),
+        lastName: parts.skip(1).join(StringTokens.space),
         mobile: phone.trim(),
         email: email.trim(),
         city: city.trim(),
@@ -450,7 +452,7 @@ class AuthService {
   static AccountProfile profile(AccountStorage storage) {
     _requireStorage(storage);
     final account = _findById(storage.accountId);
-    if (account == null) throw const AccountException('This account is unavailable.');
+    if (account == null) throw const AccountException(AccountStrings.thisAccountIsUnavailable);
     return AccountProfile._(account);
   }
 
@@ -458,25 +460,25 @@ class AuthService {
     _requireStorage(storage);
     final prefs = await SharedPreferences.getInstance();
     _requireStorage(storage);
-    if (!_notificationPrefs.contains(key)) throw const AccountException('Unknown notification preference.');
+    if (!_notificationPrefs.contains(key)) throw const AccountException(AccountStrings.unknownNotificationPreference);
     try {
-      if (await prefs.setBool('notif_${storage.accountId}_$key', value)) return;
+      if (await prefs.setBool('${AccountStrings.notif}${storage.accountId}${StringTokens.underscore}$key', value)) return;
     } catch (_) {
       // SharedPreferences updates its cache before the write result is known.
     }
     try {
       await prefs.reload();
     } catch (_) {
-      throw const AccountException('Could not reload notification preferences after a failed save.');
+      throw const AccountException(AccountStrings.couldNotReloadNotificationPreferencesAfterA);
     }
-    throw const AccountException('Could not save the notification preference.');
+    throw const AccountException(AccountStrings.couldNotSaveTheNotificationPreference);
   }
 
   static Future<Map<String, bool>> getAllNotifPrefs(AccountStorage storage) async {
     _requireStorage(storage);
     final prefs = await SharedPreferences.getInstance();
     _requireStorage(storage);
-    return {for (final key in _notificationPrefs) key: prefs.getBool('notif_${storage.accountId}_$key') ?? key != 'marketplace'};
+    return {for (final key in _notificationPrefs) key: prefs.getBool('${AccountStrings.notif}${storage.accountId}${StringTokens.underscore}$key') ?? key != AccountStrings.marketplace};
   }
 
   static Future<void> logout() {

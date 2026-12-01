@@ -1,5 +1,8 @@
 import 'dart:async';
 
+import 'package:prize_bond_checking_app/config/strings/scanner_strings.dart';
+import 'package:prize_bond_checking_app/config/strings/string_tokens.dart';
+import 'package:prize_bond_checking_app/config/app_colors.dart';
 import 'package:prize_bond_checking_app/models/bond_check_result.dart';
 import 'package:prize_bond_checking_app/services/bond_checking_service.dart';
 import 'package:camera/camera.dart';
@@ -72,7 +75,7 @@ class _ScannerScreenState extends State<ScannerScreen> with WidgetsBindingObserv
     _cameraWork = next.then<void>(
       (_) {},
       onError: (Object error, StackTrace _) {
-        debugPrint('Camera operation failed (${error.runtimeType}).');
+        debugPrint('${ScannerStrings.cameraOperationFailed}${error.runtimeType}${StringTokens.closeParenPeriod}');
       },
     );
     return _cameraWork;
@@ -102,7 +105,7 @@ class _ScannerScreenState extends State<ScannerScreen> with WidgetsBindingObserv
     try {
       await _textRecognizer.close();
     } catch (error) {
-      debugPrint('Could not close text recognition (${error.runtimeType}).');
+      debugPrint('${ScannerStrings.couldNotCloseTextRecognition}${error.runtimeType}${StringTokens.closeParenPeriod}');
     }
   }
 
@@ -144,7 +147,7 @@ class _ScannerScreenState extends State<ScannerScreen> with WidgetsBindingObserv
         final cameras = await availableCameras();
         if (!_isCurrent(attempt)) return;
         if (cameras.isEmpty) {
-          _failScan(attempt, 'No camera was found on this device.');
+          _failScan(attempt, ScannerStrings.noCameraWasFoundOnThisDevice);
           return;
         }
 
@@ -157,7 +160,7 @@ class _ScannerScreenState extends State<ScannerScreen> with WidgetsBindingObserv
         );
         _cameraController = controller;
         controller.addListener(() {
-          if (controller.value.hasError) _failScan(attempt, 'The camera stopped unexpectedly. Please scan again.');
+          if (controller.value.hasError) _failScan(attempt, ScannerStrings.theCameraStoppedUnexpectedlyPleaseScanAgain);
         });
         await controller.initialize();
 
@@ -169,17 +172,17 @@ class _ScannerScreenState extends State<ScannerScreen> with WidgetsBindingObserv
       } on CameraException catch (error) {
         _failScan(attempt, _cameraErrorMessage(error));
       } catch (_) {
-        _failScan(attempt, 'Failed to initialize the camera. Please try again.');
+        _failScan(attempt, ScannerStrings.failedToInitializeTheCameraPleaseTry);
       }
     });
   }
 
   String _cameraErrorMessage(CameraException error) => switch (error.code) {
-    'CameraAccessDenied' ||
-    'CameraAccessDeniedWithoutPrompt' ||
-    'CameraAccessRestricted' => 'Camera permission was denied. Enable it in your device settings to scan your bond.',
-    'cameraNotFound' => 'No usable camera was found on this device.',
-    _ => 'Unable to access the camera. Please try again.',
+    ScannerStrings.cameraAccessDenied ||
+    ScannerStrings.cameraAccessDeniedWithoutPrompt ||
+    ScannerStrings.cameraAccessRestricted => ScannerStrings.cameraPermissionWasDeniedEnableItIn,
+    ScannerStrings.cameraNotFound => ScannerStrings.noUsableCameraWasFoundOnThis,
+    _ => ScannerStrings.unableToAccessTheCameraPleaseTry,
   };
 
   Future<void> _startStream(int attempt) async {
@@ -196,13 +199,13 @@ class _ScannerScreenState extends State<ScannerScreen> with WidgetsBindingObserv
       } catch (_) {}
       if (!_foreground || !_isCurrent(attempt)) return;
       if (!controller.supportsImageStreaming()) {
-        _failScan(attempt, 'This camera cannot stream images for scanning.');
+        _failScan(attempt, ScannerStrings.thisCameraCannotStreamImagesForScanning);
         return;
       }
       await _listenForFrames(controller, attempt);
       if (_foreground && _isCurrent(attempt)) setState(() => _phase = _ScanPhase.scanning);
     } catch (_) {
-      _failScan(attempt, 'Could not start the camera stream. Please try again.');
+      _failScan(attempt, ScannerStrings.couldNotStartTheCameraStreamPlease);
     }
   }
 
@@ -220,7 +223,7 @@ class _ScannerScreenState extends State<ScannerScreen> with WidgetsBindingObserv
       } catch (error, stackTrace) {
         started.completeError(error, stackTrace);
       }
-    }, (error, _) => _failScan(attempt, 'The camera stream stopped. Please try again.'));
+    }, (error, _) => _failScan(attempt, ScannerStrings.theCameraStreamStoppedPleaseTryAgain));
     return started.future;
   }
 
@@ -231,12 +234,12 @@ class _ScannerScreenState extends State<ScannerScreen> with WidgetsBindingObserv
     try {
       if (controller.value.isStreamingImages) await controller.stopImageStream();
     } catch (error) {
-      debugPrint('Could not stop the camera stream (${error.runtimeType}).');
+      debugPrint('${ScannerStrings.couldNotStopTheCameraStream}${error.runtimeType}${StringTokens.closeParenPeriod}');
     } finally {
       try {
         await controller.dispose();
       } catch (error) {
-        debugPrint('Could not release the camera (${error.runtimeType}).');
+        debugPrint('${ScannerStrings.couldNotReleaseTheCamera}${error.runtimeType}${StringTokens.closeParenPeriod}');
       }
     }
   }
@@ -267,7 +270,7 @@ class _ScannerScreenState extends State<ScannerScreen> with WidgetsBindingObserv
       cameraDescription: controller.description,
     );
     if (input == null) {
-      _failScan(attempt, 'The camera sent an unsupported image. Please scan again.');
+      _failScan(attempt, ScannerStrings.theCameraSentAnUnsupportedImagePlease);
       return;
     }
 
@@ -277,7 +280,7 @@ class _ScannerScreenState extends State<ScannerScreen> with WidgetsBindingObserv
       _recognition = recognition;
       number = BondNumberExtractor.extract((await recognition).text);
     } catch (_) {
-      _failScan(attempt, 'Could not read the bond number. Please scan again.');
+      _failScan(attempt, ScannerStrings.couldNotReadTheBondNumberPlease);
     } finally {
       _recognition = null;
     }
@@ -300,7 +303,7 @@ class _ScannerScreenState extends State<ScannerScreen> with WidgetsBindingObserv
         _phase = _ScanPhase.idle;
       });
     } catch (_) {
-      _failScan(attempt, 'Could not save the check. Please scan again.');
+      _failScan(attempt, ScannerStrings.couldNotSaveTheCheckPleaseScan);
     }
   }
 
@@ -320,7 +323,7 @@ class _ScannerScreenState extends State<ScannerScreen> with WidgetsBindingObserv
         if (_foreground && _isCurrent(attempt)) setState(() => _isFlashOn = newValue);
       } catch (_) {
         if (_foreground && _isCurrent(attempt)) {
-          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Flash is unavailable on this camera.')));
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(ScannerStrings.flashIsUnavailableOnThisCamera)));
         }
       }
     });
@@ -341,7 +344,7 @@ class _ScannerScreenState extends State<ScannerScreen> with WidgetsBindingObserv
             icon: const Icon(Icons.close, color: Colors.white),
             onPressed: () => Navigator.pop(context),
           ),
-          title: const Text('Scan Prize Bond', style: TextStyle(color: Colors.white)),
+          title: const Text(ScannerStrings.scanPrizeBond, style: TextStyle(color: Colors.white)),
           actions: [
             IconButton(
               icon: Icon(_isFlashOn ? Icons.flash_on : Icons.flash_off, color: Colors.white),
@@ -354,7 +357,7 @@ class _ScannerScreenState extends State<ScannerScreen> with WidgetsBindingObserv
             Container(
               decoration: const BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [Color(0xFF1F2937), Color(0xFF111827)],
+                  colors: [AppColors.textPrimary, Color(0xFF111827)],
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                 ),
@@ -371,7 +374,7 @@ class _ScannerScreenState extends State<ScannerScreen> with WidgetsBindingObserv
                         width: 300,
                         height: 200,
                         decoration: BoxDecoration(
-                          border: Border.all(color: _isScanning ? const Color(0xFF2D5BFF) : Colors.white, width: 3),
+                          border: Border.all(color: _isScanning ? AppColors.brandBlue : Colors.white, width: 3),
                           borderRadius: BorderRadius.circular(16),
                         ),
                         child: ClipRRect(
@@ -384,7 +387,7 @@ class _ScannerScreenState extends State<ScannerScreen> with WidgetsBindingObserv
                       const SizedBox(height: 24),
                       Text(
                         _errorMessage ??
-                            (_isScanning ? 'Point at the bond number to scan...' : 'Position bond number within frame'),
+                            (_isScanning ? ScannerStrings.pointAtTheBondNumberToScan : ScannerStrings.positionBondNumberWithinFrame),
                         textAlign: TextAlign.center,
                         style: const TextStyle(color: Colors.white, fontSize: 16),
                       ),
@@ -393,7 +396,7 @@ class _ScannerScreenState extends State<ScannerScreen> with WidgetsBindingObserv
                         TextButton.icon(
                           onPressed: _stopScanning,
                           icon: const Icon(Icons.stop_circle_outlined, color: Colors.white60),
-                          label: const Text('Cancel Scan', style: TextStyle(color: Colors.white60)),
+                          label: const Text(ScannerStrings.cancelScan, style: TextStyle(color: Colors.white60)),
                         ),
                       ],
                       if (_scanResult != null) ...[const SizedBox(height: 24), _buildResultCard()],
@@ -424,11 +427,11 @@ class _ScannerScreenState extends State<ScannerScreen> with WidgetsBindingObserv
         children: [
           const Icon(Icons.monetization_on_outlined, color: Colors.white70, size: 16),
           const SizedBox(width: 6),
-          Text(widget.captureOnly ? 'Denomination:' : 'Checking:', style: const TextStyle(color: Colors.white60, fontSize: 12)),
+          Text(widget.captureOnly ? ScannerStrings.denomination : ScannerStrings.checking, style: const TextStyle(color: Colors.white60, fontSize: 12)),
           const SizedBox(width: 6),
           DropdownButton<String>(
             value: _selectedDenomination,
-            dropdownColor: const Color(0xFF1F2937),
+            dropdownColor: AppColors.textPrimary,
             underline: const SizedBox.shrink(),
             iconEnabledColor: Colors.white70,
             style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
@@ -482,7 +485,7 @@ class _ScannerScreenState extends State<ScannerScreen> with WidgetsBindingObserv
           const Icon(Icons.error_outline, color: Colors.redAccent, size: 40),
           const SizedBox(height: 8),
           Text(
-            _errorMessage ?? 'Something went wrong.',
+            _errorMessage ?? ScannerStrings.somethingWentWrong,
             textAlign: TextAlign.center,
             style: const TextStyle(color: Colors.white70, fontSize: 13),
           ),
@@ -499,11 +502,11 @@ class _ScannerScreenState extends State<ScannerScreen> with WidgetsBindingObserv
       BondCheckOutcome.win => _resultContainer(
         color: const Color(0xFF10B981),
         icon: Icons.emoji_events,
-        title: '🎉 This Bond Won!',
+        title: ScannerStrings.thisBondWon,
         number: result!.number,
         subtitleLines: [
-          '${win!.position} • ${win.amount}',
-          'Draw #${win.drawNumber} • ${win.drawDate}',
+          '${win!.position}${StringTokens.bulletSeparator}${win.amount}',
+          '${ScannerStrings.drawNumberPrefix}${win.drawNumber}${StringTokens.bulletSeparator}${win.drawDate}',
           AppConfig.simulatedResultsLabel,
         ],
       ),
@@ -515,9 +518,9 @@ class _ScannerScreenState extends State<ScannerScreen> with WidgetsBindingObserv
         subtitleLines: [AppConfig.simulatedResultsLabel, result.coverage.summary],
       ),
       null => _resultContainer(
-        color: const Color(0xFF2D5BFF),
+        color: AppColors.brandBlue,
         icon: Icons.check_circle_outline,
-        title: 'Number captured',
+        title: ScannerStrings.numberCaptured,
         number: scan.number,
         subtitleLines: [scan.denomination],
       ),
@@ -547,7 +550,7 @@ class _ScannerScreenState extends State<ScannerScreen> with WidgetsBindingObserv
           const SizedBox(height: 8),
           Text(
             number,
-            style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold, fontFamily: 'monospace'),
+            style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold, fontFamily: ScannerStrings.monospace),
           ),
           for (final line in subtitleLines) ...[
             const SizedBox(height: 6),
@@ -567,12 +570,12 @@ class _ScannerScreenState extends State<ScannerScreen> with WidgetsBindingObserv
     if (scan == null) {
       final busy = _isScanning || _isInitializingCamera || _isChecking;
       final label = _isChecking
-          ? 'Checking...'
+          ? ScannerStrings.checkingInProgress
           : _isInitializingCamera
-          ? 'Starting camera...'
+          ? ScannerStrings.startingCamera
           : _isScanning
-          ? 'Scanning...'
-          : 'Scan Now';
+          ? ScannerStrings.scanning
+          : ScannerStrings.scanNow;
       return FloatingActionButton.extended(
         onPressed: busy ? null : _startScanning,
         backgroundColor: Colors.white,
@@ -590,7 +593,7 @@ class _ScannerScreenState extends State<ScannerScreen> with WidgetsBindingObserv
         padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 16),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
-      child: Text(widget.captureOnly ? 'Use scanned number' : 'Back', style: const TextStyle(color: Colors.white)),
+      child: Text(widget.captureOnly ? ScannerStrings.useScannedNumber : ScannerStrings.back, style: const TextStyle(color: Colors.white)),
     );
   }
 }

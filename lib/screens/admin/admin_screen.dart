@@ -1,3 +1,7 @@
+import 'package:prize_bond_checking_app/config/strings/account_strings.dart';
+import 'package:prize_bond_checking_app/config/strings/string_tokens.dart';
+import 'package:prize_bond_checking_app/config/app_config.dart';
+import 'package:prize_bond_checking_app/config/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:prize_bond_checking_app/services/account_credentials.dart';
@@ -37,12 +41,12 @@ class _AdminScreenState extends State<AdminScreen> with SingleTickerProviderStat
     try {
       await widget.access.approve(user.id);
       if (!mounted || !widget.access.isOpen) return;
-      _message('${user.fullName} approved.');
+      _message('${user.fullName}${AccountStrings.approved}');
       _tabController.animateTo(1);
     } on AccountException catch (error) {
       if (mounted) _message(error.message);
     } catch (_) {
-      if (mounted) _message('Could not approve this account.');
+      if (mounted) _message(AccountStrings.couldNotApproveThisAccount);
     } finally {
       if (mounted) setState(() => _busyAccountId = null);
     }
@@ -53,11 +57,11 @@ class _AdminScreenState extends State<AdminScreen> with SingleTickerProviderStat
     setState(() => _busyAccountId = user.id);
     try {
       await widget.access.reject(user.id);
-      if (mounted) _message('${user.fullName} declined. The account can be reviewed again.');
+      if (mounted) _message('${user.fullName}${AccountStrings.declinedTheAccountCanBeReviewedAgain}');
     } on AccountException catch (error) {
       if (mounted) _message(error.message);
     } catch (_) {
-      if (mounted) _message('Could not decline this account.');
+      if (mounted) _message(AccountStrings.couldNotDeclineThisAccount);
     } finally {
       if (mounted) setState(() => _busyAccountId = null);
     }
@@ -65,39 +69,39 @@ class _AdminScreenState extends State<AdminScreen> with SingleTickerProviderStat
 
   Future<void> _resetPin(AccountProfile user) async {
     if (_busyAccountId != null) return;
-    var pin = '';
-    var confirmation = '';
-    final digits = [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(4)];
+    var pin = StringTokens.empty;
+    var confirmation = StringTokens.empty;
+    final digits = [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(AppConfig.pinLength)];
     final newPin = await showDialog<String>(
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, update) => AlertDialog(
-          title: const Text('Reset account PIN'),
+          title: const Text(AccountStrings.resetAccountPin),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('Have ${user.fullName} enter a new four-digit PIN.'),
+              Text('${AccountStrings.have}${user.fullName}${AccountStrings.enterANewFourDigitPin}'),
               TextField(
                 obscureText: true,
                 inputFormatters: digits,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'New PIN'),
+                decoration: const InputDecoration(labelText: AccountStrings.newPin),
                 onChanged: (value) => update(() => pin = value),
               ),
               TextField(
                 obscureText: true,
                 inputFormatters: digits,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'Confirm PIN'),
+                decoration: const InputDecoration(labelText: AccountStrings.confirmPin),
                 onChanged: (value) => update(() => confirmation = value),
               ),
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+            TextButton(onPressed: () => Navigator.pop(context), child: const Text(AccountStrings.cancel)),
             FilledButton(
-              onPressed: pin.length == 4 && pin == confirmation ? () => Navigator.pop(context, pin) : null,
-              child: const Text('Reset PIN'),
+              onPressed: pin.length == AppConfig.pinLength && pin == confirmation ? () => Navigator.pop(context, pin) : null,
+              child: const Text(AccountStrings.resetPin),
             ),
           ],
         ),
@@ -115,13 +119,13 @@ class _AdminScreenState extends State<AdminScreen> with SingleTickerProviderStat
         if (!recover || !mounted || !widget.access.isOpen) return;
         await widget.access.resetPin(user.id, newPin, recover: true);
       }
-      if (mounted && widget.access.isOpen) _message('PIN updated for ${user.fullName}.');
+      if (mounted && widget.access.isOpen) _message('${AccountStrings.pinUpdatedFor}${user.fullName}${StringTokens.period}');
     } on CredentialException catch (error) {
       if (mounted && widget.access.isOpen) _message(error.message);
     } on AccountException catch (error) {
       if (mounted) _message(error.message);
     } catch (_) {
-      if (mounted) _message('Could not reset the PIN.');
+      if (mounted) _message(AccountStrings.couldNotResetThePin);
     } finally {
       if (mounted) setState(() => _busyAccountId = null);
     }
@@ -131,14 +135,13 @@ class _AdminScreenState extends State<AdminScreen> with SingleTickerProviderStat
     return await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text('Recover account PIN'),
+            title: const Text(AccountStrings.recoverAccountPin),
             content: Text(
-              '${error.message} Verify the identity of ${user.fullName} (${user.email}) before continuing. '
-              'Recovery sets a new PIN for this account and preserves its records. Each other affected account needs its own recovery.',
+              '${error.message}${AccountStrings.verifyTheIdentityOf}${user.fullName}${StringTokens.spaceOpenParen}${user.email}${AccountStrings.beforeContinuing}${AccountStrings.recoverySetsANewPinForThis}',
             ),
             actions: [
-              TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-              FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Recover PIN')),
+              TextButton(onPressed: () => Navigator.pop(context, false), child: const Text(AccountStrings.cancel)),
+              FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text(AccountStrings.recoverPin)),
             ],
           ),
         ) ??
@@ -155,7 +158,7 @@ class _AdminScreenState extends State<AdminScreen> with SingleTickerProviderStat
 
   Widget _buildApprovedTab(List<AccountProfile> approved) {
     return approved.isEmpty
-        ? const _EmptyState(icon: Icons.people_outline, message: 'No approved users yet')
+        ? const _EmptyState(icon: Icons.people_outline, message: AccountStrings.noApprovedUsersYet)
         : ListView.separated(
             padding: const EdgeInsets.all(20),
             itemCount: approved.length,
@@ -172,23 +175,23 @@ class _AdminScreenState extends State<AdminScreen> with SingleTickerProviderStat
     final rejected = accounts.where((user) => user.isRejected).toList();
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFBFC),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
         title: const Text(
-          'Admin Panel',
-          style: TextStyle(color: Color(0xFF1F2937), fontWeight: FontWeight.bold),
+          AccountStrings.adminPanel,
+          style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold),
         ),
         bottom: TabBar(
           controller: _tabController,
-          labelColor: const Color(0xFF2D5BFF),
+          labelColor: AppColors.brandBlue,
           unselectedLabelColor: Colors.grey,
-          indicatorColor: const Color(0xFF2D5BFF),
+          indicatorColor: AppColors.brandBlue,
           tabs: [
-            Tab(text: 'Pending (${pending.length})'),
-            Tab(text: 'Approved (${approved.length})'),
-            Tab(text: 'Declined (${rejected.length})'),
+            Tab(text: '${AccountStrings.pendingCountPrefix}${pending.length}${StringTokens.closeParen}'),
+            Tab(text: '${AccountStrings.approvedCountPrefix}${approved.length}${StringTokens.closeParen}'),
+            Tab(text: '${AccountStrings.declined}${rejected.length}${StringTokens.closeParen}'),
           ],
         ),
       ),
@@ -196,7 +199,7 @@ class _AdminScreenState extends State<AdminScreen> with SingleTickerProviderStat
         controller: _tabController,
         children: [
           pending.isEmpty
-              ? const _EmptyState(icon: Icons.check_circle_outline, message: 'No pending registrations')
+              ? const _EmptyState(icon: Icons.check_circle_outline, message: AccountStrings.noPendingRegistrations)
               : ListView.separated(
                   padding: const EdgeInsets.all(20),
                   itemCount: pending.length,
@@ -210,7 +213,7 @@ class _AdminScreenState extends State<AdminScreen> with SingleTickerProviderStat
                 ),
           _buildApprovedTab(approved),
           rejected.isEmpty
-              ? const _EmptyState(icon: Icons.person_off_outlined, message: 'No declined registrations')
+              ? const _EmptyState(icon: Icons.person_off_outlined, message: AccountStrings.noDeclinedRegistrations)
               : ListView.builder(
                   padding: const EdgeInsets.all(20),
                   itemCount: rejected.length,
@@ -221,7 +224,7 @@ class _AdminScreenState extends State<AdminScreen> with SingleTickerProviderStat
                       subtitle: Text(user.email),
                       trailing: TextButton(
                         onPressed: _busyAccountId == null ? () => _approve(user) : null,
-                        child: const Text('Approve'),
+                        child: const Text(AccountStrings.approve),
                       ),
                     );
                   },
@@ -268,7 +271,7 @@ class _PendingCard extends StatelessWidget {
                   children: [
                     Text(
                       user.fullName,
-                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: Color(0xFF1F2937)),
+                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: AppColors.textPrimary),
                     ),
                     Text(user.email, style: TextStyle(fontSize: 12, color: Colors.grey[500])),
                   ],
@@ -281,7 +284,7 @@ class _PendingCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: const Text(
-                  'Pending',
+                  AccountStrings.pending,
                   style: TextStyle(color: Color(0xFFF59E0B), fontSize: 11, fontWeight: FontWeight.w600),
                 ),
               ),
@@ -292,7 +295,7 @@ class _PendingCard extends StatelessWidget {
             spacing: 8,
             runSpacing: 6,
             children: [
-              _Tag(Icons.location_city_outlined, user.city.isNotEmpty ? user.city : 'N/A'),
+              _Tag(Icons.location_city_outlined, user.city.isNotEmpty ? user.city : AccountStrings.nA),
               _Tag(Icons.calendar_today_outlined, _formatDate(user.registeredAt)),
             ],
           ),
@@ -309,7 +312,7 @@ class _PendingCard extends StatelessWidget {
                       side: BorderSide(color: Colors.red[300]!),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                     ),
-                    child: const Text('Reject', style: TextStyle(fontWeight: FontWeight.w600)),
+                    child: const Text(AccountStrings.reject, style: TextStyle(fontWeight: FontWeight.w600)),
                   ),
                 ),
               ),
@@ -331,7 +334,7 @@ class _PendingCard extends StatelessWidget {
                             height: 18,
                             child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
                           )
-                        : const Text('Approve', style: TextStyle(fontWeight: FontWeight.w600)),
+                        : const Text(AccountStrings.approve, style: TextStyle(fontWeight: FontWeight.w600)),
                   ),
                 ),
               ),
@@ -374,22 +377,22 @@ class _ApprovedCard extends StatelessWidget {
               children: [
                 Text(
                   user.fullName,
-                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: Color(0xFF1F2937)),
+                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: AppColors.textPrimary),
                 ),
                 Text(user.email, style: TextStyle(fontSize: 12, color: Colors.grey[500])),
                 const SizedBox(height: 4),
                 Wrap(
                   spacing: 6,
                   runSpacing: 4,
-                  children: [_Tag(Icons.location_city_outlined, user.city.isNotEmpty ? user.city : 'N/A')],
+                  children: [_Tag(Icons.location_city_outlined, user.city.isNotEmpty ? user.city : AccountStrings.nA)],
                 ),
               ],
             ),
           ),
           IconButton(
-            tooltip: 'Reset PIN',
+            tooltip: AccountStrings.resetPin,
             onPressed: onResetPin,
-            icon: const Icon(Icons.lock_reset_rounded, color: Color(0xFF2D5BFF)),
+            icon: const Icon(Icons.lock_reset_rounded, color: AppColors.brandBlue),
           ),
         ],
       ),
@@ -438,6 +441,6 @@ class _EmptyState extends StatelessWidget {
 }
 
 String _formatDate(DateTime date) {
-  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  return '${months[date.month - 1]} ${date.day}, ${date.year}';
+  const months = [AccountStrings.jan, AccountStrings.feb, AccountStrings.mar, AccountStrings.apr, AccountStrings.may, AccountStrings.jun, AccountStrings.jul, AccountStrings.aug, AccountStrings.sep, AccountStrings.oct, AccountStrings.nov, AccountStrings.dec];
+  return '${months[date.month - 1]}${StringTokens.space}${date.day}${StringTokens.commaSpace}${date.year}';
 }

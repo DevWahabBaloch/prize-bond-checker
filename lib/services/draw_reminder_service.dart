@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:prize_bond_checking_app/config/strings/reminder_strings.dart';
+import 'package:prize_bond_checking_app/config/strings/string_tokens.dart';
 import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
@@ -40,28 +42,28 @@ class ReminderResult {
   final bool cancellationPending;
 
   String get message => switch (status) {
-    ReminderStatus.none => 'Remind me at 8:00 a.m. on the sample draw date.',
+    ReminderStatus.none => ReminderStrings.remindMeAt800AM,
     ReminderStatus.scheduled =>
       mode == ReminderMode.approximate
-          ? 'Approximate reminder scheduled for around 8:00 a.m. on draw day.'
-          : 'Reminder scheduled for 8:00 a.m. on draw day.',
+          ? ReminderStrings.approximateReminderScheduledForAround800
+          : ReminderStrings.reminderScheduledFor800AM,
     ReminderStatus.alreadyScheduled =>
       mode == ReminderMode.approximate
-          ? 'An approximate reminder is already scheduled for around 8:00 a.m. on draw day.'
-          : 'A reminder is already scheduled for 8:00 a.m. on draw day.',
-    ReminderStatus.cancelled => 'Reminder cancelled.',
-    ReminderStatus.suspended => 'Reminder paused. If the account is unlocked, retry to restore it.',
-    ReminderStatus.muted => 'Enable device notifications and draw alerts in Profile to schedule this reminder.',
-    ReminderStatus.permissionDenied => 'Allow device notifications in system settings, then retry.',
+          ? ReminderStrings.anApproximateReminderIsAlreadyScheduledFor
+          : ReminderStrings.aReminderIsAlreadyScheduledFor8,
+    ReminderStatus.cancelled => ReminderStrings.reminderCancelled,
+    ReminderStatus.suspended => ReminderStrings.reminderPausedIfTheAccountIsUnlocked,
+    ReminderStatus.muted => ReminderStrings.enableDeviceNotificationsAndDrawAlertsIn,
+    ReminderStatus.permissionDenied => ReminderStrings.allowDeviceNotificationsInSystemSettingsThen,
     ReminderStatus.channelUnavailable =>
-      'Enable the Draw Announcements notification channel in system settings, then retry.',
+      ReminderStrings.enableTheDrawAnnouncementsNotificationChannelIn,
     ReminderStatus.exactUnavailable =>
-      'Exact alarms are unavailable. Enable them in settings or choose an approximate reminder.',
-    ReminderStatus.expired => 'The 8:00 a.m. reminder time for this sample draw has passed.',
-    ReminderStatus.invalidDraw => 'This sample draw could not be verified.',
+      ReminderStrings.exactAlarmsAreUnavailableEnableThemIn,
+    ReminderStatus.expired => ReminderStrings.the800AMReminderTime,
+    ReminderStatus.invalidDraw => ReminderStrings.thisSampleDrawCouldNotBeVerified,
     ReminderStatus.failed when cancellationPending =>
-      'Cancellation could not be confirmed. Retry before relying on it.',
-    ReminderStatus.failed => 'Could not confirm the reminder. Please try again.',
+      ReminderStrings.cancellationCouldNotBeConfirmedRetryBefore,
+    ReminderStatus.failed => ReminderStrings.couldNotConfirmTheReminderPleaseTry,
   };
 }
 
@@ -79,7 +81,7 @@ abstract interface class ReminderPlatform {
 }
 
 class _DeviceReminderPlatform implements ReminderPlatform {
-  static const _androidNotifications = MethodChannel('prize_bond/android_notifications');
+  static const _androidNotifications = MethodChannel(ReminderStrings.prizeBondAndroidNotifications);
   AwesomeNotifications get _device => AwesomeNotifications();
 
   @override
@@ -90,14 +92,14 @@ class _DeviceReminderPlatform implements ReminderPlatform {
       await _device.isNotificationAllowed() &&
       (defaultTargetPlatform == TargetPlatform.android ||
           (await _device.checkPermissionList(
-            channelKey: 'draw_channel',
+            channelKey: NotificationService.drawChannelKey,
             permissions: [NotificationPermission.Alert],
           )).contains(NotificationPermission.Alert));
 
   @override
   Future<bool> isDrawChannelEnabled() async =>
       defaultTargetPlatform != TargetPlatform.android ||
-      await _androidNotifications.invokeMethod<bool>('isDrawChannelEnabled') == true;
+      await _androidNotifications.invokeMethod<bool>(ReminderStrings.isDrawChannelEnabled) == true;
 
   @override
   Future<bool> canUseExactTiming() async =>
@@ -124,7 +126,7 @@ class _DeviceReminderPlatform implements ReminderPlatform {
     if (exactAlarms) {
       await _device.requestPermissionToSendNotifications(permissions: [NotificationPermission.PreciseAlarms]);
     } else {
-      await _device.showNotificationConfigPage(channelKey: 'draw_channel');
+      await _device.showNotificationConfigPage(channelKey: NotificationService.drawChannelKey);
     }
   }
 }
@@ -139,8 +141,7 @@ class DrawReminderService {
   static final _instance = DrawReminderService.withPlatform(_DeviceReminderPlatform());
   static const _firstId = 1 << 28; // Separate from the immediate notice identifiers.
   static const _lastId = (1 << 30) - 1;
-  static const _tagPrefix = 'fyp-reminder-v1-';
-  static const _channel = 'draw_channel';
+  static const _tagPrefix = ReminderStrings.tagPrefix;
   static const _hour = 8;
   static final _legacyZones = _loadLegacyZones();
   static Future<void> _operations = Future.value();
@@ -174,14 +175,14 @@ class DrawReminderService {
       await action();
       return true;
     } catch (error) {
-      debugPrint('Draw reminder reconciliation failed (${error.runtimeType}).');
+      debugPrint('${ReminderStrings.drawReminderReconciliationFailed}${error.runtimeType}${StringTokens.closeParenPeriod}');
       return false;
     }
   }
 
   Future<void> _prepare() async {
     if (_prepared) return;
-    if (!await _device.prepare()) throw StateError('Local notifications are unavailable.');
+    if (!await _device.prepare()) throw StateError(ReminderStrings.localNotificationsAreUnavailable);
     await _removeWhere((notice) => (notice.content?.groupKey?.startsWith(_tagPrefix) ?? false) || _isLegacy(notice));
     _prepared = true;
   }
@@ -190,9 +191,9 @@ class DrawReminderService {
     final content = notice.content;
     final schedule = notice.schedule;
     if (content == null ||
-        content.channelKey != _channel ||
+        content.channelKey != NotificationService.drawChannelKey ||
         content.category != NotificationCategory.Reminder ||
-        content.title != '📅 Draw Day Reminder' ||
+        content.title != ReminderStrings.drawDayReminder ||
         (content.groupKey?.isNotEmpty ?? false) ||
         (content.payload?.isNotEmpty ?? false) ||
         schedule is! NotificationCalendar ||
@@ -207,8 +208,8 @@ class DrawReminderService {
     final hasLegacyBody = AppConfig.denominations.any(
       (denomination) => AppConfig.drawCities.any(
         (city) =>
-            body == 'Sample $denomination draw is today in $city.' ||
-            body == '$denomination prize bond draw is today in $city! Check your bonds now.',
+            body == '${ReminderStrings.sample}$denomination${ReminderStrings.drawIsTodayIn}$city${StringTokens.period}' ||
+            body == '$denomination${ReminderStrings.prizeBondDrawIsTodayIn}$city${ReminderStrings.checkYourBondsNow}',
       ),
     );
     final year = schedule.year;
@@ -219,7 +220,7 @@ class DrawReminderService {
     // Both old producers used the draw date's local midnight in epoch seconds.
     // Use the saved time zone even if the device has since changed zones.
     final zone = switch (schedule.timeZone) {
-      'UTC' || 'GMT' => tz.UTC,
+      ReminderStrings.utc || ReminderStrings.gmt => tz.UTC,
       final name => _legacyZones[name],
     };
     if (zone == null) return false;
@@ -245,7 +246,7 @@ class DrawReminderService {
         }
       }
     }
-    if ((await _device.pending()).any(matches)) throw StateError('A draw reminder is still pending.');
+    if ((await _device.pending()).any(matches)) throw StateError(ReminderStrings.aDrawReminderIsStillPending);
   }
 
   static bool _owns(NotificationModel notice, String tag, int id) => notice.content?.groupKey == tag && notice.content?.id == id;
@@ -259,18 +260,18 @@ class DrawReminderService {
 
   Future<Box<String>> _store(AccountStorage account) async {
     _requireActive(account);
-    final box = await Hive.openBox<String>('draw_reminders_v1_${account.accountId}', crashRecovery: false);
+    final box = await Hive.openBox<String>('${ReminderStrings.drawRemindersV1}${account.accountId}', crashRecovery: false);
     _requireActive(account);
     return box;
   }
 
   static void _requireActive(AccountStorage account) {
-    if (!AuthService.canUseStorage(account)) throw const AccountException('Unlock this account to manage reminders.');
+    if (!AuthService.canUseStorage(account)) throw const AccountException(ReminderStrings.unlockThisAccountToManageReminders);
   }
 
   Future<bool> _allowed(AccountStorage account) async {
     final settings = await AuthService.getAllNotifPrefs(account);
-    return settings['all'] == true && settings['draw'] == true;
+    return settings[ReminderStrings.all] == true && settings[ReminderStrings.draw] == true;
   }
 
   DateTime _target(DrawResult draw) {
@@ -323,7 +324,7 @@ class DrawReminderService {
             await NotificationService().recordDrawReminder(account, verified, saved.id);
           } catch (error) {
             // The native reminder has already been confirmed.
-            debugPrint('Could not write reminder confirmation to the inbox (${error.runtimeType}).');
+            debugPrint('${ReminderStrings.couldNotWriteReminderConfirmationToThe}${error.runtimeType}${StringTokens.closeParenPeriod}');
           }
         }
         return result;
@@ -367,7 +368,7 @@ class DrawReminderService {
     } on AccountException {
       return const ReminderResult(ReminderStatus.suspended);
     } catch (error) {
-      debugPrint('Draw reminder operation failed (${error.runtimeType}).');
+      debugPrint('${ReminderStrings.drawReminderOperationFailed}${error.runtimeType}${StringTokens.closeParenPeriod}');
       if (box == null || !AuthService.canUseStorage(account)) return const ReminderResult(ReminderStatus.failed);
       try {
         final saved = _Request.read(box.get(key));
@@ -379,14 +380,14 @@ class DrawReminderService {
   });
 
   Future<int> _allocateId(List<NotificationModel> pending) async {
-    final counter = await Hive.openBox<int>('draw_reminder_ids_v1', crashRecovery: false);
+    final counter = await Hive.openBox<int>(ReminderStrings.drawReminderIdsV1, crashRecovery: false);
     final inUse = pending.map((notice) => notice.content?.id).toSet();
-    var id = counter.get('next') ?? _firstId;
+    var id = counter.get(ReminderStrings.next) ?? _firstId;
     while (inUse.contains(id)) {
       id++;
     }
-    if (id < _firstId || id > _lastId) throw StateError('No reminder identifiers are available.');
-    await counter.put('next', id + 1);
+    if (id < _firstId || id > _lastId) throw StateError(ReminderStrings.noReminderIdentifiersAreAvailable);
+    await counter.put(ReminderStrings.next, id + 1);
     await counter.flush();
     return id;
   }
@@ -454,17 +455,17 @@ class DrawReminderService {
 
     final content = NotificationContent(
       id: request.id,
-      channelKey: _channel,
+      channelKey: NotificationService.drawChannelKey,
       groupKey: tag,
-      title: 'Prize Bond Checker reminder',
-      body: 'Unlock the app to view your reminder.',
+      title: ReminderStrings.prizeBondCheckerReminder,
+      body: ReminderStrings.unlockTheAppToViewYourReminder,
       category: NotificationCategory.Reminder,
     );
     var accepted = false;
     try {
       accepted = await _device.schedule(content, calendar);
     } catch (error) {
-      debugPrint('Native draw scheduling returned an error (${error.runtimeType}).');
+      debugPrint('${ReminderStrings.nativeDrawSchedulingReturnedAnError}${error.runtimeType}${StringTokens.closeParenPeriod}');
     } finally {
       if (!AuthService.canUseStorage(account)) await _remove(tag, request.id);
     }
@@ -485,7 +486,7 @@ class DrawReminderService {
       await _remove(tag, request.id);
       return ReminderResult(ReminderStatus.suspended, mode: mode);
     }
-    if (!accepted && confirmed) debugPrint('The pending list confirmed a draw reminder despite the native error result.');
+    if (!accepted && confirmed) debugPrint(ReminderStrings.thePendingListConfirmedADrawReminder);
     return ReminderResult(confirmed ? ReminderStatus.scheduled : ReminderStatus.failed, mode: mode);
   }
 
@@ -553,7 +554,7 @@ class DrawReminderService {
     } on AccountException {
       return false;
     } catch (error) {
-      debugPrint('Could not restore draw reminders (${error.runtimeType}).');
+      debugPrint('${ReminderStrings.couldNotRestoreDrawReminders}${error.runtimeType}${StringTokens.closeParenPeriod}');
       return false;
     }
   });
@@ -583,6 +584,6 @@ class _Request {
     ] when id >= DrawReminderService._firstId && id <= DrawReminderService._lastId) {
       return _Request(id, ReminderMode.values.byName(mode), cancelled: cancelled);
     }
-    throw const FormatException('Invalid draw reminder request.');
+    throw const FormatException(ReminderStrings.invalidDrawReminderRequest);
   }
 }

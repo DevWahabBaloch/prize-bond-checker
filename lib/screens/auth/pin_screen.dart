@@ -1,5 +1,9 @@
 import 'dart:async';
 
+import 'package:prize_bond_checking_app/config/strings/string_tokens.dart';
+import 'package:prize_bond_checking_app/config/strings/account_strings.dart';
+import 'package:prize_bond_checking_app/config/app_config.dart';
+import 'package:prize_bond_checking_app/config/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:prize_bond_checking_app/screens/bulk_check_screen.dart';
 import 'package:prize_bond_checking_app/services/android_bulk_import.dart';
@@ -20,17 +24,17 @@ class PinScreen extends StatefulWidget {
 }
 
 class _PinScreenState extends State<PinScreen> {
-  String _enteredPin = '';
+  String _enteredPin = StringTokens.empty;
   String? _error;
   bool _verifying = false;
 
   void _onKey(String key) {
-    if (_verifying || _enteredPin.length >= 4) return;
+    if (_verifying || _enteredPin.length >= AppConfig.pinLength) return;
     setState(() {
       _enteredPin += key;
       _error = null;
     });
-    if (_enteredPin.length == 4) unawaited(_verify(_enteredPin));
+    if (_enteredPin.length == AppConfig.pinLength) unawaited(_verify(_enteredPin));
   }
 
   void _onDelete() {
@@ -46,7 +50,7 @@ class _PinScreenState extends State<PinScreen> {
       final storage = await AuthService.unlock(accountId, pin);
       if (!mounted) return;
       if (storage == null) {
-        _resetEntry('Incorrect PIN. Please try again.');
+        _resetEntry(AccountStrings.incorrectPinPleaseTryAgain);
         return;
       }
       final bulkDenomination = await AndroidBulkImport.instance.pendingDenomination(storage);
@@ -75,14 +79,14 @@ class _PinScreenState extends State<PinScreen> {
     } on AccountException catch (error) {
       if (mounted) _resetEntry(error.message);
     } catch (_) {
-      if (mounted) _resetEntry('Could not unlock this account. Please try again.');
+      if (mounted) _resetEntry(AccountStrings.couldNotUnlockThisAccountPleaseTry);
     }
   }
 
   void _resetEntry(String message) {
     setState(() {
       _verifying = false;
-      _enteredPin = '';
+      _enteredPin = StringTokens.empty;
       _error = message;
     });
   }
@@ -91,7 +95,7 @@ class _PinScreenState extends State<PinScreen> {
     try {
       await BondCheckingService().refreshAccount(storage);
     } catch (error) {
-      debugPrint('Could not refresh account draws: $error');
+      debugPrint('${AccountStrings.couldNotRefreshAccountDraws}$error');
     }
   }
 
@@ -99,9 +103,9 @@ class _PinScreenState extends State<PinScreen> {
     showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Forgot PIN?'),
-        content: const Text('Ask the local administrator to reset your PIN in Admin Access.'),
-        actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Close'))],
+        title: const Text(AccountStrings.forgotPin),
+        content: const Text(AccountStrings.askTheLocalAdministratorToResetYour),
+        actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text(AccountStrings.close))],
       ),
     );
   }
@@ -114,7 +118,7 @@ class _PinScreenState extends State<PinScreen> {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(const SnackBar(content: Text('The previous account may still be selected after restarting the app.')));
+        ).showSnackBar(const SnackBar(content: Text(AccountStrings.thePreviousAccountMayStillBeSelected)));
       }
     }
     if (mounted) Navigator.pushReplacement(context, MaterialPageRoute<void>(builder: (_) => const LandingScreen()));
@@ -142,7 +146,7 @@ class _PinScreenState extends State<PinScreen> {
     return PopScope(
       canPop: !_verifying,
       child: Scaffold(
-        backgroundColor: const Color(0xFFFAFBFC),
+        backgroundColor: AppColors.background,
         body: SafeArea(
           child: SingleChildScrollView(
             physics: const BouncingScrollPhysics(),
@@ -159,10 +163,10 @@ class _PinScreenState extends State<PinScreen> {
                       width: width * 0.22 > 90 ? 90 : width * 0.22,
                       height: width * 0.22 > 90 ? 90 : width * 0.22,
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(colors: [Color(0xFF2D5BFF), Color(0xFF8B5CF6)]),
+                        gradient: const LinearGradient(colors: [AppColors.brandBlue, AppColors.brandPurple]),
                         borderRadius: BorderRadius.circular(24),
                         boxShadow: [
-                          BoxShadow(color: const Color(0xFF2D5BFF).withOpacity(0.3), blurRadius: 16, offset: const Offset(0, 6)),
+                          BoxShadow(color: AppColors.brandBlue.withOpacity(0.3), blurRadius: 16, offset: const Offset(0, 6)),
                         ],
                       ),
                       child: Icon(Icons.account_balance_wallet, color: Colors.white, size: width * 0.1),
@@ -171,9 +175,9 @@ class _PinScreenState extends State<PinScreen> {
                     SizedBox(height: height * 0.04),
 
                     Text(
-                      'Enter Your PIN',
+                      AccountStrings.enterYourPin,
                       textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: titleSize, fontWeight: FontWeight.bold, color: const Color(0xFF1F2937)),
+                      style: TextStyle(fontSize: titleSize, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
                     ),
 
                     const SizedBox(height: 8),
@@ -181,7 +185,7 @@ class _PinScreenState extends State<PinScreen> {
                     Padding(
                       padding: EdgeInsets.symmetric(horizontal: width * 0.05),
                       child: Text(
-                        'Enter your 4-digit PIN to access the app',
+                        '${AccountStrings.enterYour}${AppConfig.pinLength}${AccountStrings.digitPinToAccessTheApp}',
                         textAlign: TextAlign.center,
                         style: TextStyle(fontSize: subtitleSize, color: Colors.grey[500]),
                       ),
@@ -191,7 +195,7 @@ class _PinScreenState extends State<PinScreen> {
 
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
-                      children: List.generate(4, (i) {
+                      children: List.generate(AppConfig.pinLength, (i) {
                         final filled = i < _enteredPin.length;
 
                         return AnimatedContainer(
@@ -204,13 +208,13 @@ class _PinScreenState extends State<PinScreen> {
                             color: _error != null
                                 ? Colors.red[400]
                                 : filled
-                                ? const Color(0xFF2D5BFF)
+                                ? AppColors.brandBlue
                                 : Colors.transparent,
                             border: Border.all(
                               color: _error != null
                                   ? Colors.red[400]!
                                   : filled
-                                  ? const Color(0xFF2D5BFF)
+                                  ? AppColors.brandBlue
                                   : const Color(0xFFD1D5DB),
                               width: 2,
                             ),
@@ -237,12 +241,12 @@ class _PinScreenState extends State<PinScreen> {
                     TextButton(
                       onPressed: _verifying ? null : _showForgotPinDialog,
                       child: Text(
-                        'Forgot PIN?',
+                        AccountStrings.forgotPin,
                         style: TextStyle(color: Colors.grey[500], fontSize: width * 0.036),
                       ),
                     ),
 
-                    TextButton(onPressed: _verifying ? null : _switchAccounts, child: const Text('Use another account')),
+                    TextButton(onPressed: _verifying ? null : _switchAccounts, child: const Text(AccountStrings.useAnotherAccount)),
                     SizedBox(height: height * 0.02),
                   ],
                 ),
@@ -257,15 +261,15 @@ class _PinScreenState extends State<PinScreen> {
   Widget _buildPad({required double keySize, required double spacing, required double fontSize}) {
     return Column(
       children: [
-        _row(['1', '2', '3'], keySize, spacing, fontSize),
+        _row([AccountStrings.digitOne, AccountStrings.digitTwo, AccountStrings.digitThree], keySize, spacing, fontSize),
 
         SizedBox(height: spacing),
 
-        _row(['4', '5', '6'], keySize, spacing, fontSize),
+        _row([AccountStrings.digitFour, AccountStrings.digitFive, AccountStrings.digitSix], keySize, spacing, fontSize),
 
         SizedBox(height: spacing),
 
-        _row(['7', '8', '9'], keySize, spacing, fontSize),
+        _row([AccountStrings.digitSeven, AccountStrings.digitEight, AccountStrings.digitNine], keySize, spacing, fontSize),
 
         SizedBox(height: spacing),
 
@@ -276,7 +280,7 @@ class _PinScreenState extends State<PinScreen> {
 
             SizedBox(width: spacing),
 
-            _key('0', keySize: keySize, fontSize: fontSize),
+            _key(AccountStrings.digitZero, keySize: keySize, fontSize: fontSize),
 
             SizedBox(width: spacing),
 
@@ -316,7 +320,7 @@ class _PinScreenState extends State<PinScreen> {
         child: Center(
           child: Text(
             label,
-            style: TextStyle(fontSize: fontSize, fontWeight: FontWeight.w600, color: const Color(0xFF1F2937)),
+            style: TextStyle(fontSize: fontSize, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
           ),
         ),
       ),

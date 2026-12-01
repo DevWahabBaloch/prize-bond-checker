@@ -1,3 +1,6 @@
+import 'package:prize_bond_checking_app/config/strings/draw_history_strings.dart';
+import 'package:prize_bond_checking_app/config/strings/string_tokens.dart';
+import 'package:prize_bond_checking_app/config/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:prize_bond_checking_app/services/auth_service.dart';
 import 'package:hive_flutter/hive_flutter.dart';
@@ -18,23 +21,23 @@ class DrawsScreen extends StatefulWidget {
 class _DrawsScreenState extends State<DrawsScreen> {
   late final _storage = AuthService.requireStorage();
 
-  String _selectedDenomination = 'All';
+  String _selectedDenomination = AppConfig.allFilter;
   final DrawService _drawService = DrawService();
 
-  final List<String> denominations = ['All', ...AppConfig.denominations];
-  String _selectedCity = 'All';
+  static const denominations = AppConfig.denominationFilters;
+  String _selectedCity = AppConfig.allFilter;
   DateTime? _fromDate;
   DateTime? _toDate;
 
   List<DrawResult> _filteredDraws(List<DrawResult> all) {
     return all.where((d) {
-      final matchesDenom = _selectedDenomination == 'All' || d.denomination == _selectedDenomination;
-      final matchesCity = _selectedCity == 'All' || d.city == _selectedCity;
+      final matchesDenom = _selectedDenomination == AppConfig.allFilter || d.denomination == _selectedDenomination;
+      final matchesCity = _selectedCity == AppConfig.allFilter || d.city == _selectedCity;
       final matchesDate =
           (_fromDate == null && _toDate == null) ||
           (() {
             try {
-              final drawDt = DateFormat('MMMM d, yyyy').parse(d.drawDate);
+              final drawDt = DateFormat(DrawHistoryStrings.longDateFormat).parse(d.drawDate);
               final afterFrom = _fromDate == null || !drawDt.isBefore(_fromDate!);
               final beforeTo = _toDate == null || !drawDt.isAfter(_toDate!);
               return afterFrom && beforeTo;
@@ -77,7 +80,7 @@ class _DrawsScreenState extends State<DrawsScreen> {
     final horizontalPagePadding = isWide ? 24.0 : 20.0;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFBFC),
+      backgroundColor: AppColors.background,
       body: Center(
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: maxContentWidth),
@@ -87,7 +90,7 @@ class _DrawsScreenState extends State<DrawsScreen> {
               _buildDenominationFilter(isWide),
               Expanded(
                 child: ValueListenableBuilder(
-                  valueListenable: Hive.box<DrawResult>('draws').listenable(),
+                  valueListenable: Hive.box<DrawResult>(DrawService.boxName).listenable(),
                   builder: (context, Box<DrawResult> box, _) {
                     final draws = _filteredDraws(_drawService.getAll());
                     return draws.isEmpty
@@ -111,7 +114,7 @@ class _DrawsScreenState extends State<DrawsScreen> {
     return Container(
       decoration: const BoxDecoration(
         gradient: LinearGradient(
-          colors: [Color(0xFF2D5BFF), Color(0xFF8B5CF6)],
+          colors: [AppColors.brandBlue, AppColors.brandPurple],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -131,7 +134,7 @@ class _DrawsScreenState extends State<DrawsScreen> {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  'Prize Bond Draws',
+                  DrawHistoryStrings.prizeBondDraws,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(color: Colors.white, fontSize: isWide ? 26 : 22, fontWeight: FontWeight.bold),
@@ -163,8 +166,8 @@ class _DrawsScreenState extends State<DrawsScreen> {
           Padding(
             padding: EdgeInsets.symmetric(horizontal: isWide ? 24 : 20),
             child: const Text(
-              'Filter by Denomination',
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFF6B7280)),
+              DrawHistoryStrings.filterByDenomination,
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
             ),
           ),
           const SizedBox(height: 12),
@@ -184,13 +187,13 @@ class _DrawsScreenState extends State<DrawsScreen> {
                     selected: isSelected,
                     onSelected: (_) => setState(() => _selectedDenomination = denom),
                     backgroundColor: Colors.white,
-                    selectedColor: const Color(0xFFEFF6FF),
+                    selectedColor: AppColors.blueTint,
                     labelStyle: TextStyle(
-                      color: isSelected ? const Color(0xFF2D5BFF) : const Color(0xFF6B7280),
+                      color: isSelected ? AppColors.brandBlue : AppColors.textSecondary,
                       fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
                       fontSize: 14,
                     ),
-                    side: BorderSide(color: isSelected ? const Color(0xFF2D5BFF) : const Color(0xFFE5E7EB)),
+                    side: BorderSide(color: isSelected ? AppColors.brandBlue : AppColors.border),
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   ),
                 );
@@ -211,19 +214,19 @@ class _DrawsScreenState extends State<DrawsScreen> {
           children: [
             Container(
               padding: const EdgeInsets.all(24),
-              decoration: const BoxDecoration(color: Color(0xFFEFF6FF), shape: BoxShape.circle),
-              child: const Icon(Icons.search_off_rounded, size: 64, color: Color(0xFF2D5BFF)),
+              decoration: const BoxDecoration(color: AppColors.blueTint, shape: BoxShape.circle),
+              child: const Icon(Icons.search_off_rounded, size: 64, color: AppColors.brandBlue),
             ),
             const SizedBox(height: 24),
             const Text(
-              'No draws found',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: Color(0xFF1F2937)),
+              DrawHistoryStrings.noDrawsFound,
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
             ),
             const SizedBox(height: 8),
             const Text(
-              'Try selecting a different denomination',
+              DrawHistoryStrings.trySelectingADifferentDenomination,
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 14, color: Color(0xFF6B7280)),
+              style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
             ),
           ],
         ),
@@ -243,15 +246,15 @@ class _DrawsScreenState extends State<DrawsScreen> {
 
     if (isToday) {
       statusColor = const Color(0xFFF59E0B);
-      statusText = 'DRAW TODAY';
+      statusText = DrawHistoryStrings.drawToday;
       statusIcon = Icons.event_available;
     } else if (isUpcoming) {
       statusColor = const Color(0xFF10B981);
-      statusText = '${_drawService.daysUntil(draw)} DAYS LEFT';
+      statusText = '${_drawService.daysUntil(draw)}${DrawHistoryStrings.daysLeft}';
       statusIcon = Icons.access_time;
     } else {
-      statusColor = const Color(0xFF6B7280);
-      statusText = 'COMPLETED';
+      statusColor = AppColors.textSecondary;
+      statusText = DrawHistoryStrings.completed;
       statusIcon = Icons.check_circle;
     }
 
@@ -283,7 +286,7 @@ class _DrawsScreenState extends State<DrawsScreen> {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                             decoration: BoxDecoration(
-                              gradient: const LinearGradient(colors: [Color(0xFF2D5BFF), Color(0xFF8B5CF6)]),
+                              gradient: const LinearGradient(colors: [AppColors.brandBlue, AppColors.brandPurple]),
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Text(
@@ -299,7 +302,7 @@ class _DrawsScreenState extends State<DrawsScreen> {
                             style: TextStyle(
                               fontSize: isWide ? 19 : 18,
                               fontWeight: FontWeight.bold,
-                              color: const Color(0xFF1F2937),
+                              color: AppColors.textPrimary,
                             ),
                           ),
                           const SizedBox(height: 4),
@@ -312,19 +315,19 @@ class _DrawsScreenState extends State<DrawsScreen> {
                               Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Icon(Icons.location_on, size: 14, color: Color(0xFF6B7280)),
+                                  const Icon(Icons.location_on, size: 14, color: AppColors.textSecondary),
                                   const SizedBox(width: 4),
-                                  Text(draw.city, style: const TextStyle(fontSize: 13, color: Color(0xFF6B7280))),
+                                  Text(draw.city, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
                                 ],
                               ),
                               Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Icon(Icons.numbers, size: 14, color: Color(0xFF6B7280)),
+                                  const Icon(Icons.numbers, size: 14, color: AppColors.textSecondary),
                                   const SizedBox(width: 4),
                                   Text(
-                                    'Draw #${draw.drawNumber}',
-                                    style: const TextStyle(fontSize: 13, color: Color(0xFF6B7280)),
+                                    '${DrawHistoryStrings.drawNumberPrefix}${draw.drawNumber}',
+                                    style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
                                   ),
                                 ],
                               ),
@@ -364,10 +367,10 @@ class _DrawsScreenState extends State<DrawsScreen> {
                         child: OutlinedButton.icon(
                           onPressed: () => _setReminder(draw),
                           icon: const Icon(Icons.notifications_outlined, size: 16),
-                          label: const Text('Set Reminder', overflow: TextOverflow.ellipsis),
+                          label: const Text(DrawHistoryStrings.setReminder, overflow: TextOverflow.ellipsis),
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: const Color(0xFF2D5BFF),
-                            side: const BorderSide(color: Color(0xFF2D5BFF)),
+                            foregroundColor: AppColors.brandBlue,
+                            side: const BorderSide(color: AppColors.brandBlue),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                             padding: const EdgeInsets.symmetric(vertical: 10),
                           ),
@@ -378,9 +381,9 @@ class _DrawsScreenState extends State<DrawsScreen> {
                         child: ElevatedButton.icon(
                           onPressed: () => _showDrawDetails(draw),
                           icon: const Icon(Icons.info_outline, size: 16),
-                          label: const Text('Details', overflow: TextOverflow.ellipsis),
+                          label: const Text(DrawHistoryStrings.details, overflow: TextOverflow.ellipsis),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF2D5BFF),
+                            backgroundColor: AppColors.brandBlue,
                             foregroundColor: Colors.white,
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                             padding: const EdgeInsets.symmetric(vertical: 10),
@@ -398,11 +401,11 @@ class _DrawsScreenState extends State<DrawsScreen> {
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
                         Text(
-                          'View Results',
-                          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF2D5BFF)),
+                          DrawHistoryStrings.viewResults,
+                          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.brandBlue),
                         ),
                         SizedBox(width: 4),
-                        Icon(Icons.arrow_forward_ios, size: 12, color: Color(0xFF2D5BFF)),
+                        Icon(Icons.arrow_forward_ios, size: 12, color: AppColors.brandBlue),
                       ],
                     ),
                   ),
@@ -433,7 +436,7 @@ class _DrawsScreenState extends State<DrawsScreen> {
             Container(
               padding: const EdgeInsets.all(24),
               decoration: const BoxDecoration(
-                gradient: LinearGradient(colors: [Color(0xFF2D5BFF), Color(0xFF8B5CF6)]),
+                gradient: LinearGradient(colors: [AppColors.brandBlue, AppColors.brandPurple]),
                 borderRadius: BorderRadius.only(topLeft: Radius.circular(24), topRight: Radius.circular(24)),
               ),
               child: Row(
@@ -451,7 +454,7 @@ class _DrawsScreenState extends State<DrawsScreen> {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'Draw #${draw.drawNumber} • ${draw.drawDate}',
+                          '${DrawHistoryStrings.drawNumberPrefix}${draw.drawNumber}${StringTokens.bulletSeparator}${draw.drawDate}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(color: Colors.white.withOpacity(0.9), fontSize: 14),
@@ -473,37 +476,37 @@ class _DrawsScreenState extends State<DrawsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
-                      'Draw Information',
-                      style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF1F2937)),
+                      DrawHistoryStrings.drawInformation,
+                      style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
                     ),
                     const SizedBox(height: 20),
-                    _buildDetailRow('Draw Date', draw.drawDate, Icons.calendar_today),
-                    _buildDetailRow('Draw Location', draw.city, Icons.location_on),
-                    _buildDetailRow('Draw Number', '#${draw.drawNumber}', Icons.numbers),
+                    _buildDetailRow(DrawHistoryStrings.drawDate, draw.drawDate, Icons.calendar_today),
+                    _buildDetailRow(DrawHistoryStrings.drawLocation, draw.city, Icons.location_on),
+                    _buildDetailRow(DrawHistoryStrings.drawNumber, '${StringTokens.hash}${draw.drawNumber}', Icons.numbers),
                     if (_drawService.statusOf(draw) == DrawStatus.completed) ...[
-                      _buildDetailRow('1st Prize', '${draw.firstPrize} — ${draw.firstPrizeAmount}', Icons.emoji_events),
+                      _buildDetailRow(DrawHistoryStrings.firstPrizeLabel, '${draw.firstPrize}${StringTokens.dashSeparator}${draw.firstPrizeAmount}', Icons.emoji_events),
                       if (draw.secondPrize != null)
                         _buildDetailRow(
-                          '2nd Prize',
-                          '${draw.secondPrize} — ${draw.secondPrizeAmount}',
+                          DrawHistoryStrings.secondPrizeLabel,
+                          '${draw.secondPrize}${StringTokens.dashSeparator}${draw.secondPrizeAmount}',
                           Icons.emoji_events_outlined,
                         ),
                       if (draw.thirdPrize != null)
                         _buildDetailRow(
-                          '3rd Prize',
-                          '${draw.thirdPrize} — ${draw.thirdPrizeAmount}',
+                          DrawHistoryStrings.thirdPrizeLabel,
+                          '${draw.thirdPrize}${StringTokens.dashSeparator}${draw.thirdPrizeAmount}',
                           Icons.emoji_events_outlined,
                         ),
                     ],
                     if (_drawService.statusOf(draw) == DrawStatus.completed && draw.prizeWinners.isNotEmpty) ...[
                       const SizedBox(height: 20),
                       const Text(
-                        'All Prize Winners',
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF1F2937)),
+                        DrawHistoryStrings.allPrizeWinners,
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
                       ),
                       const SizedBox(height: 12),
                       ...draw.prizeWinners.map(
-                        (p) => _buildDetailRow(p.position, '${p.number} — ${p.amount}', Icons.confirmation_number_outlined),
+                        (p) => _buildDetailRow(p.position, '${p.number}${StringTokens.dashSeparator}${p.amount}', Icons.confirmation_number_outlined),
                       ),
                     ],
                     const SizedBox(height: 24),
@@ -516,9 +519,9 @@ class _DrawsScreenState extends State<DrawsScreen> {
                             _setReminder(draw);
                           },
                           icon: const Icon(Icons.notifications_active),
-                          label: const Text('Enable Draw Reminder'),
+                          label: const Text(DrawHistoryStrings.enableDrawReminder),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF2D5BFF),
+                            backgroundColor: AppColors.brandBlue,
                             foregroundColor: Colors.white,
                             padding: const EdgeInsets.symmetric(vertical: 16),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -543,25 +546,25 @@ class _DrawsScreenState extends State<DrawsScreen> {
       decoration: BoxDecoration(
         color: const Color(0xFFF9FAFB),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        border: Border.all(color: AppColors.border),
       ),
       child: Row(
         children: [
           Container(
             padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(color: const Color(0xFFEFF6FF), borderRadius: BorderRadius.circular(8)),
-            child: Icon(icon, size: 20, color: const Color(0xFF2D5BFF)),
+            decoration: BoxDecoration(color: AppColors.blueTint, borderRadius: BorderRadius.circular(8)),
+            child: Icon(icon, size: 20, color: AppColors.brandBlue),
           ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label, style: const TextStyle(fontSize: 12, color: Color(0xFF6B7280))),
+                Text(label, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                 const SizedBox(height: 2),
                 Text(
                   value,
-                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Color(0xFF1F2937)),
+                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
                 ),
               ],
             ),

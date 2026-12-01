@@ -1,3 +1,5 @@
+import 'package:prize_bond_checking_app/config/strings/draw_history_strings.dart';
+import 'package:prize_bond_checking_app/config/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:prize_bond_checking_app/config/app_config.dart';
@@ -30,8 +32,8 @@ class _DrawFilterSheetState extends State<DrawFilterSheet> {
   DateTime? _fromDate;
   DateTime? _toDate;
 
-  final List<String> denominations = ['All', ...AppConfig.denominations];
-  final List<String> cities = ['All', ...AppConfig.drawCities];
+  static const denominations = AppConfig.denominationFilters;
+  static const cities = AppConfig.drawCityFilters;
 
   @override
   void initState() {
@@ -61,16 +63,16 @@ class _DrawFilterSheetState extends State<DrawFilterSheet> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 const Text(
-                  'Filter Draws',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF1F2937)),
+                  DrawHistoryStrings.filterDraws,
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
                 ),
                 IconButton(icon: const Icon(Icons.close), onPressed: () => Navigator.pop(context)),
               ],
             ),
             const SizedBox(height: 24),
             const Text(
-              'Denomination',
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFF6B7280)),
+              DrawHistoryStrings.denomination2,
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
             ),
             const SizedBox(height: 12),
             Wrap(
@@ -86,20 +88,20 @@ class _DrawFilterSheetState extends State<DrawFilterSheet> {
                     _applyLive();
                   },
                   backgroundColor: Colors.white,
-                  selectedColor: const Color(0xFFEFF6FF),
+                  selectedColor: AppColors.blueTint,
                   labelStyle: TextStyle(
-                    color: sel ? const Color(0xFF2D5BFF) : const Color(0xFF6B7280),
+                    color: sel ? AppColors.brandBlue : AppColors.textSecondary,
                     fontWeight: sel ? FontWeight.w600 : FontWeight.normal,
                   ),
-                  side: BorderSide(color: sel ? const Color(0xFF2D5BFF) : const Color(0xFFE5E7EB)),
+                  side: BorderSide(color: sel ? AppColors.brandBlue : AppColors.border),
                 );
               }).toList(),
             ),
             if (widget.showCityFilter) ...[
               const SizedBox(height: 24),
               const Text(
-                'City',
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFF6B7280)),
+                DrawHistoryStrings.city2,
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
               ),
               const SizedBox(height: 12),
               Wrap(
@@ -115,12 +117,12 @@ class _DrawFilterSheetState extends State<DrawFilterSheet> {
                       _applyLive();
                     },
                     backgroundColor: Colors.white,
-                    selectedColor: const Color(0xFFEFF6FF),
+                    selectedColor: AppColors.blueTint,
                     labelStyle: TextStyle(
-                      color: sel ? const Color(0xFF2D5BFF) : const Color(0xFF6B7280),
+                      color: sel ? AppColors.brandBlue : AppColors.textSecondary,
                       fontWeight: sel ? FontWeight.w600 : FontWeight.normal,
                     ),
-                    side: BorderSide(color: sel ? const Color(0xFF2D5BFF) : const Color(0xFFE5E7EB)),
+                    side: BorderSide(color: sel ? AppColors.brandBlue : AppColors.border),
                   );
                 }).toList(),
               ),
@@ -130,8 +132,8 @@ class _DrawFilterSheetState extends State<DrawFilterSheet> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 const Text(
-                  'Date Range',
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFF6B7280)),
+                  DrawHistoryStrings.dateRange,
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
                 ),
                 if (_fromDate != null || _toDate != null)
                   TextButton(
@@ -143,12 +145,12 @@ class _DrawFilterSheetState extends State<DrawFilterSheet> {
                       _applyLive();
                     },
                     style: TextButton.styleFrom(
-                      foregroundColor: const Color(0xFFEF4444),
+                      foregroundColor: AppColors.error,
                       padding: EdgeInsets.zero,
                       minimumSize: Size.zero,
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
-                    child: const Text('Clear Dates', style: TextStyle(fontSize: 13)),
+                    child: const Text(DrawHistoryStrings.clearDates, style: TextStyle(fontSize: 13)),
                   ),
               ],
             ),
@@ -156,11 +158,11 @@ class _DrawFilterSheetState extends State<DrawFilterSheet> {
             Row(
               children: [
                 Expanded(
-                  child: _dateBox(label: 'From', date: _fromDate, onTap: () => _pickDate(isFrom: true)),
+                  child: _dateBox(label: DrawHistoryStrings.from, date: _fromDate, onTap: () => _pickDate(isFrom: true)),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: _dateBox(label: 'To', date: _toDate, onTap: () => _pickDate(isFrom: false)),
+                  child: _dateBox(label: DrawHistoryStrings.to, date: _toDate, onTap: () => _pickDate(isFrom: false)),
                 ),
               ],
             ),
@@ -171,20 +173,20 @@ class _DrawFilterSheetState extends State<DrawFilterSheet> {
                   child: OutlinedButton(
                     onPressed: () {
                       setState(() {
-                        _denomination = 'All';
-                        _city = 'All';
+                        _denomination = AppConfig.allFilter;
+                        _city = AppConfig.allFilter;
                         _fromDate = null;
                         _toDate = null;
                       });
                       _applyLive();
                     },
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: const Color(0xFF6B7280),
-                      side: const BorderSide(color: Color(0xFFE5E7EB)),
+                      foregroundColor: AppColors.textSecondary,
+                      side: const BorderSide(color: AppColors.border),
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     ),
-                    child: const Text('Reset'),
+                    child: const Text(DrawHistoryStrings.reset),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -193,12 +195,12 @@ class _DrawFilterSheetState extends State<DrawFilterSheet> {
                   child: ElevatedButton(
                     onPressed: () => Navigator.pop(context),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF2D5BFF),
+                      backgroundColor: AppColors.brandBlue,
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     ),
-                    child: const Text('Apply Filters'),
+                    child: const Text(DrawHistoryStrings.applyFilters),
                   ),
                 ),
               ],
@@ -216,13 +218,13 @@ class _DrawFilterSheetState extends State<DrawFilterSheet> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
         decoration: BoxDecoration(
-          color: date != null ? const Color(0xFFEFF6FF) : const Color(0xFFF9FAFB),
+          color: date != null ? AppColors.blueTint : const Color(0xFFF9FAFB),
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: date != null ? const Color(0xFF2D5BFF) : const Color(0xFFE5E7EB)),
+          border: Border.all(color: date != null ? AppColors.brandBlue : AppColors.border),
         ),
         child: Row(
           children: [
-            Icon(Icons.calendar_today_rounded, size: 16, color: date != null ? const Color(0xFF2D5BFF) : const Color(0xFF9CA3AF)),
+            Icon(Icons.calendar_today_rounded, size: 16, color: date != null ? AppColors.brandBlue : const Color(0xFF9CA3AF)),
             const SizedBox(width: 8),
             Expanded(
               child: Column(
@@ -230,11 +232,11 @@ class _DrawFilterSheetState extends State<DrawFilterSheet> {
                 children: [
                   Text(label, style: const TextStyle(fontSize: 10, color: Color(0xFF9CA3AF))),
                   Text(
-                    date != null ? DateFormat('MMM d, yyyy').format(date) : 'Any',
+                    date != null ? DateFormat(DrawHistoryStrings.mmmDYyyy).format(date) : DrawHistoryStrings.any,
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
-                      color: date != null ? const Color(0xFF2D5BFF) : const Color(0xFF6B7280),
+                      color: date != null ? AppColors.brandBlue : AppColors.textSecondary,
                     ),
                   ),
                 ],
@@ -254,7 +256,7 @@ class _DrawFilterSheetState extends State<DrawFilterSheet> {
       lastDate: DateTime(2030),
       builder: (context, child) => Theme(
         data: Theme.of(context).copyWith(
-          colorScheme: const ColorScheme.light(primary: Color(0xFF2D5BFF), onPrimary: Colors.white, surface: Colors.white),
+          colorScheme: const ColorScheme.light(primary: AppColors.brandBlue, onPrimary: Colors.white, surface: Colors.white),
         ),
         child: child!,
       ),

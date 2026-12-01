@@ -1,3 +1,7 @@
+import 'package:prize_bond_checking_app/config/strings/account_strings.dart';
+import 'package:prize_bond_checking_app/config/strings/string_tokens.dart';
+import 'package:prize_bond_checking_app/config/app_config.dart';
+import 'package:prize_bond_checking_app/config/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:prize_bond_checking_app/screens/auth/landing_screen.dart';
@@ -46,7 +50,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     if (!_acceptTerms) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('Please accept terms and conditions'),
+          content: const Text(AccountStrings.pleaseAcceptTermsAndConditions),
           backgroundColor: Colors.red[400],
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -72,7 +76,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       if (!registration.selectionSaved) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(const SnackBar(content: Text('Account created. Sign in with your registered email to continue.')));
+        ).showSnackBar(const SnackBar(content: Text(AccountStrings.accountCreatedSignInWithYourRegistered)));
         Navigator.pushAndRemoveUntil(context, MaterialPageRoute<void>(builder: (_) => const LandingScreen()), (_) => false);
         return;
       }
@@ -88,7 +92,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.message)));
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not register. Please try again.')));
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(AccountStrings.couldNotRegisterPleaseTryAgain)));
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -103,11 +107,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+        borderSide: const BorderSide(color: AppColors.border),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: Color(0xFF2D5BFF), width: 2),
+        borderSide: const BorderSide(color: AppColors.brandBlue, width: 2),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
@@ -126,17 +130,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFBFC),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Color(0xFF1F2937)),
+          icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
           onPressed: () => Navigator.pop(context),
         ),
         title: const Text(
-          'Create Account',
-          style: TextStyle(color: Color(0xFF1F2937), fontWeight: FontWeight.w600, fontSize: 18),
+          AccountStrings.createAccount,
+          style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w600, fontSize: 18),
         ),
       ),
       body: SafeArea(
@@ -147,25 +151,25 @@ class _RegisterScreenState extends State<RegisterScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Fill in your details to register', style: TextStyle(fontSize: 15, color: Colors.grey[500])),
+                Text(AccountStrings.fillInYourDetailsToRegister, style: TextStyle(fontSize: 15, color: Colors.grey[500])),
                 const SizedBox(height: 28),
 
-                const _SectionLabel(label: 'Personal Information'),
+                const _SectionLabel(label: AccountStrings.personalInformation),
                 const SizedBox(height: 12),
 
                 TextFormField(
                   controller: _firstNameController,
                   textCapitalization: TextCapitalization.words,
-                  decoration: _dec('First Name', Icons.person_outline),
-                  validator: (v) => v!.trim().isEmpty ? 'Enter your first name' : null,
+                  decoration: _dec(AccountStrings.firstName, Icons.person_outline),
+                  validator: (v) => v!.trim().isEmpty ? AccountStrings.enterYourFirstName : null,
                 ),
                 const SizedBox(height: 14),
 
                 TextFormField(
                   controller: _lastNameController,
                   textCapitalization: TextCapitalization.words,
-                  decoration: _dec('Last Name', Icons.person_outline),
-                  validator: (v) => v!.trim().isEmpty ? 'Enter your last name' : null,
+                  decoration: _dec(AccountStrings.lastName, Icons.person_outline),
+                  validator: (v) => v!.trim().isEmpty ? AccountStrings.enterYourLastName : null,
                 ),
                 const SizedBox(height: 14),
 
@@ -174,20 +178,20 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   keyboardType: TextInputType.phone,
                   maxLength: 10,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(10)],
-                  decoration: _dec('Mobile No.', Icons.phone_outlined).copyWith(
-                    prefixText: '+92 ',
-                    prefixStyle: const TextStyle(color: Color(0xFF1F2937), fontSize: 16),
-                    counterText: '',
+                  decoration: _dec(AccountStrings.mobileNo, Icons.phone_outlined).copyWith(
+                    prefixText: AccountStrings.pakistanDialCodeWithSpace,
+                    prefixStyle: const TextStyle(color: AppColors.textPrimary, fontSize: 16),
+                    counterText: StringTokens.empty,
                   ),
                   validator: (v) {
-                    final value = v?.trim() ?? '';
+                    final value = v?.trim() ?? StringTokens.empty;
 
                     if (value.isEmpty) {
-                      return 'Enter your mobile number';
+                      return AccountStrings.enterYourMobileNumber;
                     }
 
-                    if (!RegExp(r'^3\d{9}$').hasMatch(value)) {
-                      return 'Enter a valid Pakistani mobile number';
+                    if (!RegExp(AccountStrings.mobileNumberPattern).hasMatch(value)) {
+                      return AccountStrings.enterAValidPakistaniMobileNumber;
                     }
 
                     return null;
@@ -198,19 +202,19 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 TextFormField(
                   controller: _emailController,
                   keyboardType: TextInputType.emailAddress,
-                  decoration: _dec('Email', Icons.email_outlined),
+                  decoration: _dec(AccountStrings.email, Icons.email_outlined),
                   validator: (v) {
-                    if (v!.isEmpty) return 'Enter your email';
-                    if (!v.contains('@') || !v.contains('.')) return 'Enter a valid email';
+                    if (v!.isEmpty) return AccountStrings.enterYourEmail;
+                    if (!v.contains(StringTokens.atSign) || !v.contains(StringTokens.period)) return AccountStrings.enterAValidEmail;
                     return null;
                   },
                 ),
                 const SizedBox(height: 28),
 
-                const _SectionLabel(label: 'Security PIN'),
+                const _SectionLabel(label: AccountStrings.securityPin),
                 const SizedBox(height: 6),
                 Text(
-                  'You will enter this 4-digit PIN every time you open the app',
+                  '${AccountStrings.youWillEnterThis}${AppConfig.pinLength}${AccountStrings.digitPinEveryTimeYouOpenThe}',
                   style: TextStyle(fontSize: 13, color: Colors.grey[500]),
                 ),
                 const SizedBox(height: 12),
@@ -219,10 +223,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   controller: _pinController,
                   obscureText: _obscurePin,
                   keyboardType: TextInputType.number,
-                  maxLength: 4,
+                  maxLength: AppConfig.pinLength,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                   decoration: _dec(
-                    'PIN (4 digits)',
+                    '${AccountStrings.pin}${AppConfig.pinLength}${AccountStrings.digits}',
                     Icons.lock_outline,
                     suffix: IconButton(
                       icon: Icon(
@@ -233,8 +237,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                   ),
                   validator: (v) {
-                    if (v!.isEmpty) return 'Enter a 4-digit PIN';
-                    if (v.length < 4) return 'PIN must be 4 digits';
+                    if (v!.isEmpty) return '${AccountStrings.enterA}${AppConfig.pinLength}${AccountStrings.digitPin}';
+                    if (v.length < AppConfig.pinLength) return '${AccountStrings.pinMustBe}${AppConfig.pinLength}${AccountStrings.digits2}';
                     return null;
                   },
                 ),
@@ -244,10 +248,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   controller: _confirmPinController,
                   obscureText: _obscureConfirmPin,
                   keyboardType: TextInputType.number,
-                  maxLength: 4,
+                  maxLength: AppConfig.pinLength,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                   decoration: _dec(
-                    'Confirm PIN',
+                    AccountStrings.confirmPin,
                     Icons.lock_outline,
                     suffix: IconButton(
                       icon: Icon(
@@ -258,30 +262,30 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                   ),
                   validator: (v) {
-                    if (v!.isEmpty) return 'Confirm your PIN';
-                    if (v != _pinController.text) return 'PINs do not match';
+                    if (v!.isEmpty) return AccountStrings.confirmYourPin;
+                    if (v != _pinController.text) return AccountStrings.pinsDoNotMatch;
                     return null;
                   },
                 ),
                 const SizedBox(height: 28),
 
-                const _SectionLabel(label: 'Address Details'),
+                const _SectionLabel(label: AccountStrings.addressDetails),
                 const SizedBox(height: 12),
 
                 TextFormField(
                   controller: _addressController,
                   textCapitalization: TextCapitalization.sentences,
                   maxLines: 2,
-                  decoration: _dec('Address', Icons.home_outlined),
-                  validator: (v) => v!.trim().isEmpty ? 'Enter your address' : null,
+                  decoration: _dec(AccountStrings.address, Icons.home_outlined),
+                  validator: (v) => v!.trim().isEmpty ? AccountStrings.enterYourAddress : null,
                 ),
                 const SizedBox(height: 14),
 
                 TextFormField(
                   controller: _cityController,
                   textCapitalization: TextCapitalization.words,
-                  decoration: _dec('City', Icons.location_city_outlined),
-                  validator: (v) => v!.trim().isEmpty ? 'Enter your city' : null,
+                  decoration: _dec(AccountStrings.city, Icons.location_city_outlined),
+                  validator: (v) => v!.trim().isEmpty ? AccountStrings.enterYourCity : null,
                 ),
                 const SizedBox(height: 28),
 
@@ -294,9 +298,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         width: 22,
                         height: 22,
                         decoration: BoxDecoration(
-                          color: _acceptTerms ? const Color(0xFF2D5BFF) : Colors.transparent,
+                          color: _acceptTerms ? AppColors.brandBlue : Colors.transparent,
                           borderRadius: BorderRadius.circular(6),
-                          border: Border.all(color: _acceptTerms ? const Color(0xFF2D5BFF) : const Color(0xFFD1D5DB), width: 1.5),
+                          border: Border.all(color: _acceptTerms ? AppColors.brandBlue : const Color(0xFFD1D5DB), width: 1.5),
                         ),
                         child: _acceptTerms ? const Icon(Icons.check, color: Colors.white, size: 14) : null,
                       ),
@@ -306,10 +310,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           text: TextSpan(
                             style: TextStyle(fontSize: 14, color: Colors.grey[600]),
                             children: const [
-                              TextSpan(text: 'I accept the '),
+                              TextSpan(text: AccountStrings.iAcceptThe),
                               TextSpan(
-                                text: 'Terms & Conditions',
-                                style: TextStyle(color: Color(0xFF2D5BFF), fontWeight: FontWeight.w600),
+                                text: AccountStrings.termsConditions,
+                                style: TextStyle(color: AppColors.brandBlue, fontWeight: FontWeight.w600),
                               ),
                             ],
                           ),
@@ -327,7 +331,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   child: ElevatedButton(
                     onPressed: _isLoading ? null : _handleRegister,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF2D5BFF),
+                      backgroundColor: AppColors.brandBlue,
                       foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                       elevation: 0,
@@ -338,7 +342,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             height: 24,
                             child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5),
                           )
-                        : const Text('Register', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                        : const Text(AccountStrings.register, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                   ),
                 ),
 
@@ -363,12 +367,12 @@ class _SectionLabel extends StatelessWidget {
         Container(
           width: 3,
           height: 16,
-          decoration: BoxDecoration(color: const Color(0xFF2D5BFF), borderRadius: BorderRadius.circular(2)),
+          decoration: BoxDecoration(color: AppColors.brandBlue, borderRadius: BorderRadius.circular(2)),
         ),
         const SizedBox(width: 8),
         Text(
           label,
-          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF1F2937)),
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
         ),
       ],
     );

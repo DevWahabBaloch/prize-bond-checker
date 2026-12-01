@@ -1,3 +1,6 @@
+import 'package:prize_bond_checking_app/config/strings/bond_check_strings.dart';
+import 'package:prize_bond_checking_app/config/strings/string_tokens.dart';
+import 'package:prize_bond_checking_app/config/app_colors.dart';
 import 'package:prize_bond_checking_app/models/bond_check_result.dart';
 import 'package:prize_bond_checking_app/services/bond_checking_service.dart';
 import 'package:flutter/material.dart';
@@ -45,7 +48,7 @@ class _CheckBondScreenState extends State<CheckBondScreen> {
     final number = _bondNumberController.text.trim();
     if (!BondNumberExtractor.isValidBondNumber(number)) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter a valid 6-digit bond number'), backgroundColor: Color(0xFFEF4444)),
+        const SnackBar(content: Text('${BondCheckStrings.pleaseEnterAValid}${AppConfig.bondNumberLength}${BondCheckStrings.digitBondNumber}'), backgroundColor: AppColors.error),
       );
       return;
     }
@@ -57,7 +60,7 @@ class _CheckBondScreenState extends State<CheckBondScreen> {
       if (mounted && AuthService.canUseStorage(_storage)) _showResultDialog(result);
     } catch (_) {
       if (mounted && AuthService.canUseStorage(_storage)) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not save the check. Please try again.')));
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(BondCheckStrings.couldNotSaveTheCheckPleaseTry)));
       }
     } finally {
       if (mounted) setState(() => _isChecking = false);
@@ -87,7 +90,7 @@ class _CheckBondScreenState extends State<CheckBondScreen> {
               ),
             ),
             const SizedBox(width: 12),
-            Text(isWin ? 'Congratulations!' : 'Check Result'),
+            Text(isWin ? BondCheckStrings.congratulations : BondCheckStrings.checkResult),
           ],
         ),
         content: SingleChildScrollView(
@@ -95,12 +98,12 @@ class _CheckBondScreenState extends State<CheckBondScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildResultRow('Bond Number', result.number),
-              _buildResultRow('Denomination', result.denomination),
-              _buildResultRow('Status', result.outcome.label),
+              _buildResultRow(BondCheckStrings.bondNumber, result.number),
+              _buildResultRow(BondCheckStrings.denomination, result.denomination),
+              _buildResultRow(BondCheckStrings.status, result.outcome.label),
               if (isWin) ...[
-                _buildResultRow('Prize', win.position),
-                _buildResultRow('Amount', win.amount),
+                _buildResultRow(BondCheckStrings.prize, win.position),
+                _buildResultRow(BondCheckStrings.amount, win.amount),
                 const SizedBox(height: 12),
                 Container(
                   padding: const EdgeInsets.all(16),
@@ -113,7 +116,7 @@ class _CheckBondScreenState extends State<CheckBondScreen> {
                       Icon(Icons.emoji_events, color: Color(0xFF059669), size: 40),
                       SizedBox(height: 8),
                       Text(
-                        'You Won a Prize!',
+                        BondCheckStrings.youWonAPrize,
                         style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF059669)),
                       ),
                     ],
@@ -136,7 +139,7 @@ class _CheckBondScreenState extends State<CheckBondScreen> {
                           const SizedBox(width: 8),
                           Flexible(
                             child: Text(
-                              unavailable ? 'Insufficient sample results' : 'No match in the sample draws',
+                              unavailable ? BondCheckStrings.insufficientSampleResults : BondCheckStrings.noMatchInTheSampleDraws,
                               style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF92400E)),
                             ),
                           ),
@@ -151,8 +154,8 @@ class _CheckBondScreenState extends State<CheckBondScreen> {
               if (win != null) ...[
                 const SizedBox(height: 16),
                 Text(
-                  'Matched draw #${win.drawNumber} • ${win.drawDate}',
-                  style: const TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
+                  '${BondCheckStrings.matchedDraw}${win.drawNumber}${StringTokens.bulletSeparator}${win.drawDate}',
+                  style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
                 ),
               ],
               const SizedBox(height: 12),
@@ -161,16 +164,16 @@ class _CheckBondScreenState extends State<CheckBondScreen> {
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Close')),
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text(BondCheckStrings.close)),
           ElevatedButton.icon(
             onPressed: () {
               Navigator.pop(context);
               _bondNumberController.clear();
             },
             icon: const Icon(Icons.search),
-            label: const Text('Check Another'),
+            label: const Text(BondCheckStrings.checkAnother),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF2D5BFF),
+              backgroundColor: AppColors.brandBlue,
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
@@ -186,13 +189,13 @@ class _CheckBondScreenState extends State<CheckBondScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: const TextStyle(fontSize: 14, color: Color(0xFF6B7280))),
+          Text(label, style: const TextStyle(fontSize: 14, color: AppColors.textSecondary)),
           const SizedBox(width: 12),
           Flexible(
             child: Text(
               value,
               textAlign: TextAlign.end,
-              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFF1F2937)),
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
             ),
           ),
         ],
@@ -203,7 +206,7 @@ class _CheckBondScreenState extends State<CheckBondScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFBFC),
+      backgroundColor: AppColors.background,
       body: SingleChildScrollView(
         child: Column(
           children: [
@@ -223,7 +226,7 @@ class _CheckBondScreenState extends State<CheckBondScreen> {
     return Container(
       decoration: const BoxDecoration(
         gradient: LinearGradient(
-          colors: [Color(0xFF2D5BFF), Color(0xFF8B5CF6)],
+          colors: [AppColors.brandBlue, AppColors.brandPurple],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -243,14 +246,14 @@ class _CheckBondScreenState extends State<CheckBondScreen> {
                 ),
                 const SizedBox(width: 12),
                 const Text(
-                  'Check Prize Bond',
+                  BondCheckStrings.checkPrizeBond,
                   style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold),
                 ),
               ],
             ),
           ),
           const SizedBox(height: 12),
-          Text('Enter your bond details to check results', style: TextStyle(color: Colors.white.withOpacity(0.9), fontSize: 14)),
+          Text(BondCheckStrings.enterYourBondDetailsToCheckResults, style: TextStyle(color: Colors.white.withOpacity(0.9), fontSize: 14)),
         ],
       ),
     );
@@ -271,24 +274,24 @@ class _CheckBondScreenState extends State<CheckBondScreen> {
           children: [
             const Row(
               children: [
-                Icon(Icons.edit_note, color: Color(0xFF2D5BFF), size: 24),
+                Icon(Icons.edit_note, color: AppColors.brandBlue, size: 24),
                 SizedBox(width: 12),
                 Text(
-                  'Enter Bond Details',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF1F2937)),
+                  BondCheckStrings.enterBondDetails,
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
                 ),
               ],
             ),
             const SizedBox(height: 20),
             const Text(
-              'Denomination',
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFF6B7280)),
+              BondCheckStrings.denomination,
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
             ),
             const SizedBox(height: 8),
             DropdownButtonFormField<String>(
               value: _selectedDenomination,
               decoration: InputDecoration(
-                prefixIcon: const Icon(Icons.monetization_on, color: Color(0xFF2D5BFF)),
+                prefixIcon: const Icon(Icons.monetization_on, color: AppColors.brandBlue),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                 filled: true,
                 fillColor: const Color(0xFFF9FAFB),
@@ -298,22 +301,22 @@ class _CheckBondScreenState extends State<CheckBondScreen> {
             ),
             const SizedBox(height: 20),
             const Text(
-              'Bond Number',
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFF6B7280)),
+              BondCheckStrings.bondNumber,
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
             ),
             const SizedBox(height: 8),
             TextField(
               controller: _bondNumberController,
               keyboardType: TextInputType.number,
-              maxLength: 6,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, fontFamily: 'monospace'),
+              maxLength: AppConfig.bondNumberLength,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, fontFamily: BondCheckStrings.monospace),
               decoration: InputDecoration(
-                hintText: 'Enter 6-digit number',
-                prefixIcon: const Icon(Icons.numbers, color: Color(0xFF2D5BFF)),
+                hintText: '${BondCheckStrings.enter}${AppConfig.bondNumberLength}${BondCheckStrings.digitNumber}',
+                prefixIcon: const Icon(Icons.numbers, color: AppColors.brandBlue),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                 filled: true,
                 fillColor: const Color(0xFFF9FAFB),
-                counterText: '',
+                counterText: StringTokens.empty,
               ),
             ),
             const SizedBox(height: 24),
@@ -324,9 +327,9 @@ class _CheckBondScreenState extends State<CheckBondScreen> {
                 icon: _isChecking
                     ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                     : const Icon(Icons.search),
-                label: Text(_isChecking ? 'Checking...' : 'Check Bond'),
+                label: Text(_isChecking ? BondCheckStrings.checkingInProgress : BondCheckStrings.checkBond),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF2D5BFF),
+                  backgroundColor: AppColors.brandBlue,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -347,8 +350,8 @@ class _CheckBondScreenState extends State<CheckBondScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'Quick Actions',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF1F2937)),
+            BondCheckStrings.quickActions,
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
           ),
           const SizedBox(height: 16),
           Row(
@@ -356,9 +359,9 @@ class _CheckBondScreenState extends State<CheckBondScreen> {
               Expanded(
                 child: _buildActionCard(
                   icon: Icons.qr_code_scanner,
-                  title: 'Scan Bond',
-                  subtitle: 'Use camera',
-                  gradient: const LinearGradient(colors: [Color(0xFF2D5BFF), Color(0xFF8B5CF6)]),
+                  title: BondCheckStrings.scanBond,
+                  subtitle: BondCheckStrings.useCamera,
+                  gradient: const LinearGradient(colors: [AppColors.brandBlue, AppColors.brandPurple]),
                   onTap: () async {
                     final scan = await Navigator.push<BondScanResult>(
                       context,
@@ -376,8 +379,8 @@ class _CheckBondScreenState extends State<CheckBondScreen> {
               Expanded(
                 child: _buildActionCard(
                   icon: Icons.upload_file,
-                  title: 'Upload List',
-                  subtitle: 'Check txt/csv',
+                  title: BondCheckStrings.uploadList,
+                  subtitle: BondCheckStrings.checkTxtCsv,
                   gradient: const LinearGradient(colors: [Color(0xFF10B981), Color(0xFF059669)]),
                   onTap: () => Navigator.push(
                     context,

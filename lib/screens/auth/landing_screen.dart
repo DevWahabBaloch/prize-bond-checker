@@ -1,3 +1,6 @@
+import 'package:prize_bond_checking_app/config/strings/account_strings.dart';
+import 'package:prize_bond_checking_app/config/strings/string_tokens.dart';
+import 'package:prize_bond_checking_app/config/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:prize_bond_checking_app/config/app_config.dart';
 import 'package:prize_bond_checking_app/screens/admin/admin_screen.dart';
@@ -19,7 +22,7 @@ class LandingScreen extends StatelessWidget {
         return;
       }
       if (access == null) {
-        _showError(context, 'Incorrect passphrase.');
+        _showError(context, AccountStrings.incorrectPassphrase);
         return;
       }
       if (!access.isOpen) return;
@@ -31,7 +34,7 @@ class LandingScreen extends StatelessWidget {
     } on AccountException catch (error) {
       if (context.mounted) _showError(context, error.message);
     } catch (_) {
-      if (context.mounted) _showError(context, 'Could not open Admin Access.');
+      if (context.mounted) _showError(context, AccountStrings.couldNotOpenAdminAccess);
     }
   }
 
@@ -42,7 +45,7 @@ class LandingScreen extends StatelessWidget {
       final account = await AuthService.selectAccount(email);
       if (!context.mounted) return;
       if (account == null) {
-        _showError(context, 'No local account uses that email.');
+        _showError(context, AccountStrings.noLocalAccountUsesThatEmail);
         return;
       }
       final destination = account.isApproved && !account.isRejected
@@ -50,19 +53,19 @@ class LandingScreen extends StatelessWidget {
           : PendingApprovalScreen(accountId: account.id, email: account.email);
       Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => destination));
     } catch (_) {
-      if (context.mounted) _showError(context, 'Could not open the account. Please try again.');
+      if (context.mounted) _showError(context, AccountStrings.couldNotOpenTheAccountPleaseTry);
     }
   }
 
   Future<String?> _readCredential(BuildContext context, {required bool admin}) {
-    var value = '';
+    var value = StringTokens.empty;
     var obscure = admin;
     return showDialog<String>(
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          title: Text(admin ? 'Admin Access' : 'Sign in'),
+          title: Text(admin ? AccountStrings.adminAccess : AccountStrings.signIn),
           content: TextField(
             autofocus: true,
             obscureText: obscure,
@@ -71,12 +74,12 @@ class LandingScreen extends StatelessWidget {
             onChanged: (text) => value = text,
             onSubmitted: (text) => Navigator.pop(context, text),
             decoration: InputDecoration(
-              labelText: admin ? 'Admin passphrase' : 'Registered email',
-              prefixIcon: Icon(admin ? Icons.lock_outline : Icons.email_outlined, color: const Color(0xFF2D5BFF)),
+              labelText: admin ? AccountStrings.adminPassphrase : AccountStrings.registeredEmail,
+              prefixIcon: Icon(admin ? Icons.lock_outline : Icons.email_outlined, color: AppColors.brandBlue),
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
               suffixIcon: admin
                   ? IconButton(
-                      tooltip: obscure ? 'Show passphrase' : 'Hide passphrase',
+                      tooltip: obscure ? AccountStrings.showPassphrase : AccountStrings.hidePassphrase,
                       icon: Icon(obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined),
                       onPressed: () => setDialogState(() => obscure = !obscure),
                     )
@@ -84,8 +87,8 @@ class LandingScreen extends StatelessWidget {
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-            FilledButton(onPressed: () => Navigator.pop(context, value), child: const Text('Continue')),
+            TextButton(onPressed: () => Navigator.pop(context), child: const Text(AccountStrings.cancel)),
+            FilledButton(onPressed: () => Navigator.pop(context, value), child: const Text(AccountStrings.continueText)),
           ],
         ),
       ),
@@ -99,15 +102,15 @@ class LandingScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFBFC),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         actions: [
           TextButton.icon(
             onPressed: () => _showAdminPasswordDialog(context),
-            icon: const Icon(Icons.admin_panel_settings_outlined, size: 18, color: Color(0xFF6B7280)),
-            label: const Text('Admin', style: TextStyle(color: Color(0xFF6B7280), fontSize: 13)),
+            icon: const Icon(Icons.admin_panel_settings_outlined, size: 18, color: AppColors.textSecondary),
+            label: const Text(AccountStrings.admin, style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
           ),
           const SizedBox(width: 8),
         ],
@@ -126,13 +129,13 @@ class LandingScreen extends StatelessWidget {
                   height: 100,
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [Color(0xFF2D5BFF), Color(0xFF8B5CF6)],
+                      colors: [AppColors.brandBlue, AppColors.brandPurple],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
                     borderRadius: BorderRadius.circular(28),
                     boxShadow: [
-                      BoxShadow(color: const Color(0xFF2D5BFF).withOpacity(0.35), blurRadius: 20, offset: const Offset(0, 10)),
+                      BoxShadow(color: AppColors.brandBlue.withOpacity(0.35), blurRadius: 20, offset: const Offset(0, 10)),
                     ],
                   ),
                   child: const Icon(Icons.account_balance_wallet, color: Colors.white, size: 52),
@@ -144,13 +147,13 @@ class LandingScreen extends StatelessWidget {
               Text(
                 AppConfig.appName,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 34, fontWeight: FontWeight.bold, color: Color(0xFF1F2937), height: 1.2),
+                style: const TextStyle(fontSize: 34, fontWeight: FontWeight.bold, color: AppColors.textPrimary, height: 1.2),
               ),
 
               const SizedBox(height: 16),
 
               Text(
-                'Manage and check your prize bonds\nquickly and securely',
+                AccountStrings.manageAndCheckYourPrizeBondsQuickly,
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 16, color: Colors.grey[500], height: 1.5),
               ),
@@ -159,26 +162,26 @@ class LandingScreen extends StatelessWidget {
 
               _FeatureCard(
                 icon: Icons.search_rounded,
-                title: 'Check Instantly',
-                subtitle: 'Verify your prize bonds in seconds',
-                color: const Color(0xFF2D5BFF),
+                title: AccountStrings.checkInstantly,
+                subtitle: AccountStrings.verifyYourPrizeBondsInSeconds,
+                color: AppColors.brandBlue,
               ),
 
               const SizedBox(height: 12),
 
               _FeatureCard(
                 icon: Icons.notifications_active_outlined,
-                title: 'Get Notified',
-                subtitle: 'Receive alerts on winning results',
-                color: const Color(0xFF8B5CF6),
+                title: AccountStrings.getNotified,
+                subtitle: AccountStrings.receiveAlertsOnWinningResults,
+                color: AppColors.brandPurple,
               ),
 
               const SizedBox(height: 12),
 
               _FeatureCard(
                 icon: Icons.security_outlined,
-                title: 'Secure & Private',
-                subtitle: 'Your data is protected with PIN security',
+                title: AccountStrings.securePrivate,
+                subtitle: AccountStrings.yourDataIsProtectedWithPinSecurity,
                 color: const Color(0xFF10B981),
               ),
 
@@ -192,21 +195,21 @@ class LandingScreen extends StatelessWidget {
                     Navigator.push(context, MaterialPageRoute(builder: (_) => const RegisterScreen()));
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF2D5BFF),
+                    backgroundColor: AppColors.brandBlue,
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                     elevation: 0,
                   ),
-                  child: const Text('Register', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                  child: const Text(AccountStrings.register, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                 ),
               ),
 
               const SizedBox(height: 8),
-              OutlinedButton(onPressed: () => _signIn(context), child: const Text('Sign in')),
+              OutlinedButton(onPressed: () => _signIn(context), child: const Text(AccountStrings.signIn)),
 
               const SizedBox(height: 20),
               Text(
-                'Once approved by admin, open the app\nand enter your PIN to get started.',
+                AccountStrings.onceApprovedByAdminOpenTheApp,
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 13, color: Colors.grey[400], height: 1.5),
               ),
@@ -262,7 +265,7 @@ class _FeatureCard extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15, color: Color(0xFF1F2937)),
+                  style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15, color: AppColors.textPrimary),
                 ),
                 const SizedBox(height: 2),
                 Text(subtitle, style: TextStyle(fontSize: 13, color: Colors.grey[500])),

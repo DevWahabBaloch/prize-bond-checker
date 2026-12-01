@@ -14,17 +14,17 @@ class AccountStorage {
 
   static Future<AccountStorage> _open(String accountId) async {
     if (!Uuid.isValidUUID(fromString: accountId)) {
-      throw const AccountException('The account must have a valid ID.');
+      throw const AccountException(AccountStrings.theAccountMustHaveAValidId);
     }
     return AccountStorage._(
       accountId,
-      await Hive.openBox<Bond>('bonds_$accountId'),
-      await Hive.openBox<CheckRecord>('check_history_$accountId'),
+      await Hive.openBox<Bond>('${AccountStrings.bonds}$accountId'),
+      await Hive.openBox<CheckRecord>('${AccountStrings.checkHistory}$accountId'),
       await _openInbox(accountId),
     );
   }
 
-  static Future<Box<NotificationModel>> _openInbox(String id) => Hive.openBox<NotificationModel>('notifications_$id');
+  static Future<Box<NotificationModel>> _openInbox(String id) => Hive.openBox<NotificationModel>('${AccountStrings.notifications}$id');
 
   static Bond _copyBond(Bond bond) => Bond()
     ..id = bond.id

@@ -1,3 +1,5 @@
+import 'package:prize_bond_checking_app/config/strings/reminder_strings.dart';
+import 'package:prize_bond_checking_app/config/strings/string_tokens.dart';
 import 'package:flutter/material.dart';
 
 import '../models/draw_result_model.dart';
@@ -63,24 +65,24 @@ class _DrawReminderDialogState extends State<_DrawReminderDialog> {
     final result = _result;
     final status = result?.status;
     final actions = <Widget>[
-      TextButton(onPressed: () => Navigator.pop(context), child: const Text('Close')),
+      TextButton(onPressed: () => Navigator.pop(context), child: const Text(ReminderStrings.close)),
       if (result?.mode != null && status != ReminderStatus.cancelled)
         TextButton(
           onPressed: _busy ? null : () => _run(() => _reminders.cancel(widget.account, widget.draw)),
-          child: Text(result!.cancellationPending ? 'Retry cancellation' : 'Cancel reminder'),
+          child: Text(result!.cancellationPending ? ReminderStrings.retryCancellation : ReminderStrings.cancelReminder),
         ),
     ];
     if (status == ReminderStatus.permissionDenied || status == ReminderStatus.channelUnavailable) {
       actions.add(
-        TextButton(onPressed: _busy ? null : () => _openSettings(false), child: const Text('Notification settings')),
+        TextButton(onPressed: _busy ? null : () => _openSettings(false), child: const Text(ReminderStrings.notificationSettings)),
       );
     }
     if (status == ReminderStatus.exactUnavailable) {
       actions.addAll([
-        TextButton(onPressed: _busy ? null : () => _openSettings(true), child: const Text('Alarm settings')),
+        TextButton(onPressed: _busy ? null : () => _openSettings(true), child: const Text(ReminderStrings.alarmSettings)),
         FilledButton(
           onPressed: _busy ? null : () => _schedule(mode: ReminderMode.approximate),
-          child: const Text('Schedule approximate reminder'),
+          child: const Text(ReminderStrings.scheduleApproximateReminder),
         ),
       ]);
     }
@@ -93,29 +95,29 @@ class _DrawReminderDialogState extends State<_DrawReminderDialog> {
         FilledButton(
           onPressed: _busy ? null : () => _schedule(),
           child: Text(switch (status) {
-            ReminderStatus.none || ReminderStatus.cancelled => 'Set reminder',
-            ReminderStatus.scheduled || ReminderStatus.alreadyScheduled => 'Reschedule',
-            _ => 'Retry',
+            ReminderStatus.none || ReminderStatus.cancelled => ReminderStrings.setReminder,
+            ReminderStatus.scheduled || ReminderStatus.alreadyScheduled => ReminderStrings.reschedule,
+            _ => ReminderStrings.retry,
           }),
         ),
       );
     }
 
     return AlertDialog(
-      title: const Text('Draw reminder'),
+      title: const Text(ReminderStrings.drawReminder),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('${widget.draw.denomination} • ${widget.draw.drawDate}'),
+            Text('${widget.draw.denomination}${StringTokens.bulletSeparator}${widget.draw.drawDate}'),
             const SizedBox(height: 8),
             if (_busy) const LinearProgressIndicator(),
-            Text(result?.message ?? 'Checking reminder status…'),
+            Text(result?.message ?? ReminderStrings.checkingReminderStatus),
             if (result?.mode == ReminderMode.approximate &&
                 status != ReminderStatus.scheduled &&
                 status != ReminderStatus.alreadyScheduled)
-              const Text('Saved timing preference: approximate.'),
+              const Text(ReminderStrings.savedTimingPreferenceApproximate),
           ],
         ),
       ),

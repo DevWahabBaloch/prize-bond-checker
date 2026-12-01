@@ -1,3 +1,5 @@
+import 'package:prize_bond_checking_app/config/strings/app_strings.dart';
+import 'package:prize_bond_checking_app/config/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:prize_bond_checking_app/screens/home_screen.dart';
 import 'package:prize_bond_checking_app/screens/history_screen.dart';
@@ -55,11 +57,11 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              _buildNavItem(Icons.home_rounded, 'Home', 0),
-              _buildNavItem(Icons.history_rounded, 'History', 1),
-              _buildNavItem(Icons.storefront_rounded, 'Market', 2),
-              _buildNavItem(Icons.emoji_events_rounded, 'Draws', 3),
-              _buildNavItem(Icons.person_rounded, 'Profile', 4),
+              _buildNavItem(Icons.home_rounded, AppStrings.home, 0),
+              _buildNavItem(Icons.history_rounded, AppStrings.history, 1),
+              _buildNavItem(Icons.storefront_rounded, AppStrings.market, 2),
+              _buildNavItem(Icons.emoji_events_rounded, AppStrings.draws, 3),
+              _buildNavItem(Icons.person_rounded, AppStrings.profile, 4),
             ],
           ),
         ),
@@ -76,8 +78,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         child: InkWell(
           onTap: () => _onItemTapped(index),
           borderRadius: BorderRadius.circular(16),
-          splashColor: const Color(0xFF2D5BFF).withOpacity(0.1),
-          highlightColor: const Color(0xFF2D5BFF).withOpacity(0.05),
+          splashColor: AppColors.brandBlue.withOpacity(0.1),
+          highlightColor: AppColors.brandBlue.withOpacity(0.05),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
             curve: Curves.easeInOut,
@@ -85,7 +87,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             decoration: BoxDecoration(
               gradient: isSelected
                   ? const LinearGradient(
-                      colors: [Color(0xFFEFF6FF), Color(0xFFDBEAFE)],
+                      colors: [AppColors.blueTint, Color(0xFFDBEAFE)],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     )
@@ -95,14 +97,14 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(icon, color: isSelected ? const Color(0xFF2D5BFF) : const Color(0xFF9CA3AF), size: 24),
+                Icon(icon, color: isSelected ? AppColors.brandBlue : const Color(0xFF9CA3AF), size: 24),
                 const SizedBox(height: 4),
                 Text(
                   label,
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                    color: isSelected ? const Color(0xFF2D5BFF) : const Color(0xFF9CA3AF),
+                    color: isSelected ? AppColors.brandBlue : const Color(0xFF9CA3AF),
                   ),
                 ),
               ],

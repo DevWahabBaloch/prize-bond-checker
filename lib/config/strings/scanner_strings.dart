@@ -1,0 +1,41 @@
+abstract final class ScannerStrings {
+  static const back = 'Back';
+  static const cameraAccessDenied = 'CameraAccessDenied';
+  static const cameraAccessDeniedWithoutPrompt = 'CameraAccessDeniedWithoutPrompt';
+  static const cameraAccessRestricted = 'CameraAccessRestricted';
+  static const cameraNotFound = 'cameraNotFound';
+  static const cameraOperationFailed = 'Camera operation failed (';
+  static const cameraPermissionWasDeniedEnableItIn =
+      'Camera permission was denied. Enable it in your device settings to scan your bond.';
+  static const cancelScan = 'Cancel Scan';
+  static const checking = 'Checking:';
+  static const checkingInProgress = 'Checking...';
+  static const couldNotCloseTextRecognition = 'Could not close text recognition (';
+  static const couldNotReadTheBondNumberPlease = 'Could not read the bond number. Please scan again.';
+  static const couldNotReleaseTheCamera = 'Could not release the camera (';
+  static const couldNotSaveTheCheckPleaseScan = 'Could not save the check. Please scan again.';
+  static const couldNotStartTheCameraStreamPlease = 'Could not start the camera stream. Please try again.';
+  static const couldNotStopTheCameraStream = 'Could not stop the camera stream (';
+  static const denomination = 'Denomination:';
+  static const drawNumberPrefix = 'Draw #';
+  static const failedToInitializeTheCameraPleaseTry = 'Failed to initialize the camera. Please try again.';
+  static const flashIsUnavailableOnThisCamera = 'Flash is unavailable on this camera.';
+  static const monospace = 'monospace';
+  static const noCameraWasFoundOnThisDevice = 'No camera was found on this device.';
+  static const noUsableCameraWasFoundOnThis = 'No usable camera was found on this device.';
+  static const numberCaptured = 'Number captured';
+  static const pointAtTheBondNumberToScan = 'Point at the bond number to scan...';
+  static const positionBondNumberWithinFrame = 'Position bond number within frame';
+  static const scanNow = 'Scan Now';
+  static const scanPrizeBond = 'Scan Prize Bond';
+  static const scanning = 'Scanning...';
+  static const somethingWentWrong = 'Something went wrong.';
+  static const startingCamera = 'Starting camera...';
+  static const theCameraSentAnUnsupportedImagePlease = 'The camera sent an unsupported image. Please scan again.';
+  static const theCameraStoppedUnexpectedlyPleaseScanAgain = 'The camera stopped unexpectedly. Please scan again.';
+  static const theCameraStreamStoppedPleaseTryAgain = 'The camera stream stopped. Please try again.';
+  static const thisBondWon = '🎉 This Bond Won!';
+  static const thisCameraCannotStreamImagesForScanning = 'This camera cannot stream images for scanning.';
+  static const unableToAccessTheCameraPleaseTry = 'Unable to access the camera. Please try again.';
+  static const useScannedNumber = 'Use scanned number';
+}

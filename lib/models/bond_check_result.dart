@@ -1,7 +1,9 @@
+import 'package:prize_bond_checking_app/config/strings/bond_check_strings.dart';
+
 enum BondCheckOutcome {
-  win('Won'),
-  noWin('No Win'),
-  resultsUnavailable('Results Unavailable');
+  win(BondCheckStrings.won),
+  noWin(BondCheckStrings.noWin),
+  resultsUnavailable(BondCheckStrings.resultsUnavailable);
 
   const BondCheckOutcome(this.label);
 
@@ -12,7 +14,7 @@ class DrawPeriod {
   DrawPeriod(DateTime start, DateTime end)
     : start = DateTime.utc(start.year, start.month, start.day),
       end = DateTime.utc(end.year, end.month, end.day) {
-    if (this.end.isBefore(this.start)) throw ArgumentError('The check period must end on or after its start.');
+    if (this.end.isBefore(this.start)) throw ArgumentError(BondCheckStrings.theCheckPeriodMustEndOnOr);
   }
 
   final DateTime start;
@@ -38,11 +40,11 @@ class DrawCoverage {
   bool get hasVerifiedAllExpectedDraws => expectedDrawIds.isNotEmpty && checkedDrawIds.length == expectedDrawIds.length;
 
   String get summary {
-    if (catalogVersion == null) return 'The FYP sample draw catalog is unavailable.';
-    if (expectedDrawIds.isEmpty) return 'No eligible FYP sample draws are listed for this check.';
+    if (catalogVersion == null) return BondCheckStrings.theFypSampleDrawCatalogIsUnavailable;
+    if (expectedDrawIds.isEmpty) return BondCheckStrings.noEligibleFypSampleDrawsAreListed;
     final checked = checkedDrawIds.length;
-    if (hasVerifiedAllExpectedDraws) return 'All eligible FYP sample draws for this check were verified ($checked total).';
-    return 'Eligible FYP sample draws verified ($checked of ${expectedDrawIds.length} expected).';
+    if (hasVerifiedAllExpectedDraws) return '${BondCheckStrings.allEligibleFypSampleDrawsForThis}$checked${BondCheckStrings.total}';
+    return '${BondCheckStrings.eligibleFypSampleDrawsVerified}$checked${BondCheckStrings.ofText}${expectedDrawIds.length}${BondCheckStrings.expected}';
   }
 }
 

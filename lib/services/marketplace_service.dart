@@ -1,3 +1,5 @@
+import 'package:prize_bond_checking_app/config/strings/marketplace_strings.dart';
+import 'package:prize_bond_checking_app/config/strings/string_tokens.dart';
 import 'package:flutter/foundation.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:uuid/uuid.dart';
@@ -38,7 +40,7 @@ class MarketplaceListing {
 class MarketplaceService {
   MarketplaceService({Box<Listing>? box}) : _box = box ?? Hive.box<Listing>(_boxName);
 
-  static const _boxName = 'listings';
+  static const _boxName = MarketplaceStrings.boxName;
   final Box<Listing> _box;
 
   static Future<void> openStorage() async {
@@ -70,19 +72,19 @@ class MarketplaceService {
     name = name.trim();
     location = location.trim();
     if (name.isEmpty || name.length > 80) {
-      throw const MarketplaceException('Enter a seller name of up to 80 characters.');
+      throw const MarketplaceException(MarketplaceStrings.enterASellerNameOfUpTo);
     }
-    if (location.length > 80) throw const MarketplaceException('Enter a location of up to 80 characters.');
+    if (location.length > 80) throw const MarketplaceException(MarketplaceStrings.enterALocationOfUpTo80);
     if (!AppConfig.denominations.contains(denomination)) {
-      throw const MarketplaceException('Select a supported denomination.');
+      throw const MarketplaceException(MarketplaceStrings.selectASupportedDenomination);
     }
 
     final count = int.tryParse(quantity.trim(), radix: 10);
-    if (count == null || count <= 0) throw const MarketplaceException('Enter a positive whole-number quantity.');
+    if (count == null || count <= 0) throw const MarketplaceException(MarketplaceStrings.enterAPositiveWholeNumberQuantity);
     final priceText = price.trim();
     final amount = double.tryParse(priceText);
-    if (!RegExp(r'^\d+(?:\.\d{1,2})?$').hasMatch(priceText) || amount == null || !amount.isFinite || amount <= 0) {
-      throw const MarketplaceException('Enter a price greater than zero with up to two decimal places.');
+    if (!RegExp(MarketplaceStrings.pricePattern).hasMatch(priceText) || amount == null || !amount.isFinite || amount <= 0) {
+      throw const MarketplaceException(MarketplaceStrings.enterAPriceGreaterThanZeroWith);
     }
 
     final contact = _nationalPhone(phone);
@@ -97,7 +99,7 @@ class MarketplaceService {
         ..denomination = denomination
         ..quantity = count
         ..price = amount
-        ..location = location.isEmpty ? 'Pakistan' : location
+        ..location = location.isEmpty ? MarketplaceStrings.pakistan : location
         ..postedDate = DateTime.now()
         ..isActive = true,
     );
@@ -107,23 +109,23 @@ class MarketplaceService {
     _requireSession(account);
     final listing = _box.get(id);
     if (listing == null || listing.ownerAccountId != account.accountId || !listing.isActive) {
-      throw const MarketplaceException('Only the owner can remove an active listing.');
+      throw const MarketplaceException(MarketplaceStrings.onlyTheOwnerCanRemoveAnActive);
     }
     await _box.delete(id);
   }
 
   void _requireSession(AccountStorage account) {
     if (!AuthService.canUseStorage(account)) {
-      throw const MarketplaceException('Unlock your account again to continue.');
+      throw const MarketplaceException(MarketplaceStrings.unlockYourAccountAgainToContinue);
     }
   }
 
   String _nationalPhone(String input) {
-    final phone = input.trim().replaceAll(RegExp(r'[ ()-]'), '');
-    if (input.trim().isEmpty) return '';
-    final match = RegExp(r'^(?:\+92|0)?([0-9]{10})$').firstMatch(phone);
+    final phone = input.trim().replaceAll(RegExp(MarketplaceStrings.phoneFormattingPattern), StringTokens.empty);
+    if (input.trim().isEmpty) return StringTokens.empty;
+    final match = RegExp(MarketplaceStrings.localPhonePattern).firstMatch(phone);
     if (match == null) {
-      throw const MarketplaceException('Enter a Pakistani phone number or leave the optional field blank.');
+      throw const MarketplaceException(MarketplaceStrings.enterAPakistaniPhoneNumberOrLeave);
     }
     return match.group(1)!;
   }

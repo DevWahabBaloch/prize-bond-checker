@@ -1,0 +1,55 @@
+abstract final class BulkImportStrings {
+  static const batchInput = 'Batch Input';
+  static const batchStoppedAfter = 'Batch stopped after ';
+  static const changed = 'changed';
+  static const checkAll = 'Check All';
+  static const checkingInProgress = 'Checking...';
+  static const clear = 'clear';
+  static const couldNotDiscardTheBulkImport = 'Could not discard the bulk import (';
+  static const couldNotOpenTheFilePickerPlease = 'Could not open the file picker. Please try again.';
+  static const couldNotReadTheSelectedFile = 'Could not read the selected file.';
+  static const couldNotReadTheSelectedFileChoose =
+      'Could not read the selected file. Choose a local TXT or CSV file and try again.';
+  static const couldNotRestoreBulkImport = 'Could not restore bulk import (';
+  static const couldNotRestoreTheFileSelectionPlease =
+      'Could not restore the file selection. Please choose the file again.';
+  static const csv = 'csv';
+  static const denomination = 'denomination';
+  static const draft = 'draft';
+  static const draw = ' • Draw #';
+  static const entriesTapCheckAllToRetry = ' entries. Tap Check All to retry.';
+  static const error = 'error';
+  static const failed = 'failed';
+  static const fileContent = 'fileContent';
+  static const fileName = 'fileName';
+  static const fileSelectionWasInterruptedChooseTheFile = 'File selection was interrupted. Choose the file again.';
+  static const invalidTokenSkipped = 'Invalid token skipped';
+  static const load = 'load';
+  static const monospace = 'monospace';
+  static const noAndroidPickerRequest = 'No Android picker request';
+  static const noWin = ' no win • ';
+  static const noWinDetailPrefix = 'No Win • ';
+  static const ofText = ' of ';
+  static const open = 'open';
+  static const owner = 'owner';
+  static const paste = 'paste';
+  static const pasteNumbersSeparatedByNewLinesOr = 'Paste numbers separated by new lines or commas';
+  static const pickAFileOrPasteBondNumbers = 'Pick a file or paste bond numbers first.';
+  static const pickTxtOrCsvFile = 'Pick TXT or CSV File';
+  static const picking = 'picking';
+  static const prizeBondAndroidBulkImport = 'prize_bond/android_bulk_import';
+  static const request = 'request';
+  static const resultsUnavailable = 'Results Unavailable • ';
+  static const selectedBytes = 'selectedBytes';
+  static const selectedName = 'selectedName';
+  static const sizeError = 'Use at most 256 KiB of TXT, CSV, or pasted input per batch.';
+  static const skipped = ' skipped';
+  static const status = 'status';
+  static const txt = 'txt';
+  static const unavailable = ' unavailable • ';
+  static const uploadBondList = 'Upload Bond List';
+  static const useAUtf8TxtOrCsv = 'Use a UTF-8 TXT or CSV file.';
+  static const useAtMost1000EntriesPer = 'Use at most 1,000 entries per batch.';
+  static const wins = ' wins • ';
+  static const won = 'Won • ';
+}

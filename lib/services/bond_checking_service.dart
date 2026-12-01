@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:prize_bond_checking_app/config/strings/string_tokens.dart';
+import 'package:prize_bond_checking_app/config/strings/bond_check_strings.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -31,7 +33,7 @@ class BondCheckingService {
     return next;
   }
 
-  static String _eventKey(String type, List<Object?> data) => '$type:${sha256.convert(utf8.encode(jsonEncode(data)))}';
+  static String _eventKey(String type, List<Object?> data) => '$type${StringTokens.colon}${sha256.convert(utf8.encode(jsonEncode(data)))}';
 
   Future<BondCheckResult> check(
     AccountStorage account,
@@ -48,7 +50,7 @@ class BondCheckingService {
     required bool recordHistory,
     DrawPeriod? period,
   }) async {
-    if (!AuthService.canUseStorage(account)) throw const AccountException('Unlock your account again to continue.');
+    if (!AuthService.canUseStorage(account)) throw const AccountException(BondCheckStrings.unlockYourAccountAgainToContinue);
     final result = _draws.checkBond(number, denomination, period: period);
     final now = _clock();
     final win = result.win;
@@ -67,7 +69,7 @@ class BondCheckingService {
     if (!AuthService.canUseStorage(account)) return result;
     if (recordHistory) {
       final day = drawCalendarDay(now).toIso8601String();
-      final historyKey = _eventKey('check', [
+      final historyKey = _eventKey(BondCheckStrings.check, [
         day,
         denomination,
         number,
@@ -86,8 +88,8 @@ class BondCheckingService {
           ..denomination = denomination
           ..checkedAt = now
           ..resultStatus = label
-          ..drawNumber = win?.drawNumber ?? 'N/A'
-          ..drawDate = win?.drawDate ?? 'N/A',
+          ..drawNumber = win?.drawNumber ?? BondCheckStrings.nA
+          ..drawDate = win?.drawDate ?? BondCheckStrings.nA,
       );
     }
 
@@ -98,9 +100,9 @@ class BondCheckingService {
   Future<void> _notifyWin(AccountStorage account, BondCheckResult result, BondWin win) async {
     final prefs = await SharedPreferences.getInstance();
     if (!AuthService.canUseStorage(account)) return;
-    final key = 'win_notice_events_${account.accountId}';
+    final key = '${BondCheckStrings.winNoticeEvents}${account.accountId}';
     final seen = (prefs.getStringList(key) ?? []).toSet();
-    final eventId = _eventKey('win', [win.drawId, result.number]);
+    final eventId = _eventKey(BondCheckStrings.win, [win.drawId, result.number]);
     if (!seen.add(eventId)) return;
     await NotificationService().showWinNotification(
       account,
@@ -111,14 +113,14 @@ class BondCheckingService {
       eventId: eventId,
     );
     if (AuthService.canUseStorage(account) && !await prefs.setStringList(key, seen.toList())) {
-      debugPrint('Could not save the win notice receipt.');
+      debugPrint(BondCheckStrings.couldNotSaveTheWinNoticeReceipt);
     }
   }
 
   Future<void> refreshAccount(AccountStorage account) => _write(() async {
     if (!AuthService.canUseStorage(account)) return;
     final prefs = await SharedPreferences.getInstance();
-    final key = 'draw_updates_${account.accountId}';
+    final key = '${BondCheckStrings.drawUpdates}${account.accountId}';
     final seen = (prefs.getStringList(key) ?? []).toSet();
     var changed = false;
     final notifications = NotificationService();
@@ -127,7 +129,7 @@ class BondCheckingService {
       final completed = _draws.statusOf(draw) == DrawStatus.completed;
       final event = jsonEncode([draw.denomination, draw.drawNumber, draw.drawDate, completed]);
       if (seen.contains(event)) continue;
-      final eventId = _eventKey('draw-update', [event]);
+      final eventId = _eventKey(BondCheckStrings.drawUpdate, [event]);
       if (completed) {
         await notifications.showResultsAvailableNotification(
           account,
@@ -150,7 +152,7 @@ class BondCheckingService {
     }
     if (!AuthService.canUseStorage(account)) return;
     if (changed && !await prefs.setStringList(key, seen.toList())) {
-      debugPrint('Could not save the draw announcement preferences.');
+      debugPrint(BondCheckStrings.couldNotSaveTheDrawAnnouncementPreferences);
     }
     await _checkSavedBonds(account);
   });

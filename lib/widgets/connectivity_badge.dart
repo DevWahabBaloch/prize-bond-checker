@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:prize_bond_checking_app/config/strings/app_strings.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 
@@ -43,10 +44,10 @@ class _ConnectivityBadgeState extends State<ConnectivityBadge> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(_isOnline ? '🟢' : '🟠', style: const TextStyle(fontSize: 12)),
+          Text(_isOnline ? AppStrings.onlineDot : AppStrings.offlineDot, style: const TextStyle(fontSize: 12)),
           const SizedBox(width: 6),
           Text(
-            _isOnline ? 'Online' : 'Offline Mode — checks work locally',
+            _isOnline ? AppStrings.online : AppStrings.offlineModeChecksWorkLocally,
             style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600),
           ),
         ],

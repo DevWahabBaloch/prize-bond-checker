@@ -5,7 +5,7 @@ class AppConfig {
     'Rs. 100',
     'Rs. 200',
     'Rs. 750',
-    'Rs. 1500',
+    defaultDenomination,
     'Rs. 7500',
     'Rs. 15000',
     'Rs. 25000',
@@ -25,6 +25,13 @@ class AppConfig {
     'Quetta',
     'Peshawar',
   ];
+
+  static const pinLength = 4;
+  static const bondNumberLength = 6;
+
+  static const allFilter = 'All';
+  static const denominationFilters = [allFilter, ...denominations];
+  static const drawCityFilters = [allFilter, ...drawCities];
 
   static const String appName = 'Prize Bond Checker';
 

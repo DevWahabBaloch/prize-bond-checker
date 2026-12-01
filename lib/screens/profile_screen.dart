@@ -1,4 +1,8 @@
 import 'dart:io';
+import 'package:prize_bond_checking_app/config/strings/profile_strings.dart';
+import 'package:prize_bond_checking_app/config/strings/string_tokens.dart';
+import 'package:prize_bond_checking_app/config/app_config.dart';
+import 'package:prize_bond_checking_app/config/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:open_file/open_file.dart';
 import 'package:path_provider/path_provider.dart';
@@ -28,10 +32,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
   bool _savingNotificationPreference = false;
   bool _notificationPreferencesLoaded = false;
 
-  String _userName = 'User';
-  String _email = '';
-  String _phone = '';
-  String _city = '';
+  String _userName = ProfileStrings.user;
+  String _email = StringTokens.empty;
+  String _phone = StringTokens.empty;
+  String _city = StringTokens.empty;
   bool _isLoading = true;
 
   @override
@@ -67,10 +71,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
     if (mounted && AuthService.canUseStorage(_storage)) {
       setState(() {
-        notificationsEnabled = prefs['all'] ?? true;
-        winAlertsEnabled = prefs['win'] ?? true;
-        drawRemindersEnabled = prefs['draw'] ?? true;
-        marketplaceAlertsEnabled = prefs['marketplace'] ?? false;
+        notificationsEnabled = prefs[ProfileStrings.all] ?? true;
+        winAlertsEnabled = prefs[ProfileStrings.win] ?? true;
+        drawRemindersEnabled = prefs[ProfileStrings.draw] ?? true;
+        marketplaceAlertsEnabled = prefs[ProfileStrings.marketplace] ?? false;
         _notificationPreferencesLoaded = true;
       });
     }
@@ -82,12 +86,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
     try {
       await AuthService.setNotifPref(_storage, key, value);
       await _loadNotifPrefs();
-      if ((key == 'all' || key == 'draw') && AuthService.canUseStorage(_storage)) {
+      if ((key == ProfileStrings.all || key == ProfileStrings.draw) && AuthService.canUseStorage(_storage)) {
         final reconciled = await DrawReminderService().reconcile(_storage);
         if (!reconciled && mounted && AuthService.canUseStorage(_storage)) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('Preference saved. Could not confirm pending reminders. Check the draw reminder to retry.'),
+              content: Text(ProfileStrings.preferenceSavedCouldNotConfirmPendingReminders),
             ),
           );
         }
@@ -104,9 +108,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFBFC),
+      backgroundColor: AppColors.background,
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator(color: Color(0xFF2D5BFF)))
+          ? const Center(child: CircularProgressIndicator(color: AppColors.brandBlue))
           : SingleChildScrollView(
               child: Column(
                 children: [
@@ -132,7 +136,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Container(
       decoration: const BoxDecoration(
         gradient: LinearGradient(
-          colors: [Color(0xFF2D5BFF), Color(0xFF8B5CF6)],
+          colors: [AppColors.brandBlue, AppColors.brandPurple],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -145,7 +149,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             const Icon(Icons.person_rounded, color: Colors.white, size: 28),
             const SizedBox(width: 12),
             const Text(
-              'My Profile',
+              ProfileStrings.myProfile,
               style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold),
             ),
             const Spacer(),
@@ -160,7 +164,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _buildProfileCard() {
-    final initials = _userName.isNotEmpty ? _userName.substring(0, 1).toUpperCase() : 'U';
+    final initials = _userName.isNotEmpty ? _userName.substring(0, 1).toUpperCase() : ProfileStrings.u;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -177,10 +181,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
               width: 100,
               height: 100,
               decoration: BoxDecoration(
-                gradient: const LinearGradient(colors: [Color(0xFF2D5BFF), Color(0xFF8B5CF6)]),
+                gradient: const LinearGradient(colors: [AppColors.brandBlue, AppColors.brandPurple]),
                 shape: BoxShape.circle,
                 boxShadow: [
-                  BoxShadow(color: const Color(0xFF2D5BFF).withOpacity(0.3), blurRadius: 20, offset: const Offset(0, 8)),
+                  BoxShadow(color: AppColors.brandBlue.withOpacity(0.3), blurRadius: 20, offset: const Offset(0, 8)),
                 ],
               ),
               child: Center(
@@ -193,22 +197,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
             const SizedBox(height: 16),
             Text(
               _userName,
-              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Color(0xFF1F2937)),
+              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
             ),
             const SizedBox(height: 4),
             Text(_email, style: TextStyle(fontSize: 14, color: Colors.grey[600])),
             const SizedBox(height: 8),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: BoxDecoration(color: const Color(0xFFEFF6FF), borderRadius: BorderRadius.circular(20)),
+              decoration: BoxDecoration(color: AppColors.blueTint, borderRadius: BorderRadius.circular(20)),
               child: const Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.verified, size: 16, color: Color(0xFF2D5BFF)),
+                  Icon(Icons.verified, size: 16, color: AppColors.brandBlue),
                   SizedBox(width: 4),
                   Text(
-                    'Verified Account',
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF2D5BFF)),
+                    ProfileStrings.verifiedAccount,
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.brandBlue),
                   ),
                 ],
               ),
@@ -217,11 +221,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
             Row(
               children: [
                 Expanded(
-                  child: _buildInfoTile(icon: Icons.phone, label: 'Phone', value: _phone),
+                  child: _buildInfoTile(icon: Icons.phone, label: ProfileStrings.phone, value: _phone),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: _buildInfoTile(icon: Icons.location_on, label: 'City', value: _city),
+                  child: _buildInfoTile(icon: Icons.location_on, label: ProfileStrings.city, value: _city),
                 ),
               ],
             ),
@@ -237,17 +241,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
       decoration: BoxDecoration(
         color: const Color(0xFFF9FAFB),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         children: [
-          Icon(icon, size: 20, color: const Color(0xFF2D5BFF)),
+          Icon(icon, size: 20, color: AppColors.brandBlue),
           const SizedBox(height: 8),
-          Text(label, style: const TextStyle(fontSize: 11, color: Color(0xFF6B7280))),
+          Text(label, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
           const SizedBox(height: 2),
           Text(
             value,
-            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF1F2937)),
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
             textAlign: TextAlign.center,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -266,36 +270,36 @@ class _ProfileScreenState extends State<ProfileScreen> {
           builder: (context, PrivateRecords<CheckRecord> checksBox, _) {
             final savedBonds = bondsBox.length;
             final checks = checksBox.length;
-            final wins = bondsBox.values.where((b) => b.status == 'Won').length;
+            final wins = bondsBox.values.where((b) => b.status == ProfileStrings.won).length;
 
             return Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Container(
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [Color(0xFFEFF6FF), Color(0xFFFAF5FF)],
+                    colors: [AppColors.blueTint, Color(0xFFFAF5FF)],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: const Color(0xFFE5E7EB)),
+                  border: Border.all(color: AppColors.border),
                 ),
                 padding: const EdgeInsets.all(20),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
-                      'My Statistics',
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF1F2937)),
+                      ProfileStrings.myStatistics,
+                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
                     ),
                     const SizedBox(height: 16),
                     Row(
                       children: [
-                        Expanded(child: _buildStatCard('$savedBonds', 'Saved Bonds', Icons.bookmark)),
+                        Expanded(child: _buildStatCard('$savedBonds', ProfileStrings.savedBonds, Icons.bookmark)),
                         const SizedBox(width: 12),
-                        Expanded(child: _buildStatCard('$checks', 'Checks', Icons.search)),
+                        Expanded(child: _buildStatCard('$checks', ProfileStrings.checks, Icons.search)),
                         const SizedBox(width: 12),
-                        Expanded(child: _buildStatCard('$wins', 'Wins', Icons.emoji_events)),
+                        Expanded(child: _buildStatCard('$wins', ProfileStrings.wins, Icons.emoji_events)),
                       ],
                     ),
                   ],
@@ -314,20 +318,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         children: [
-          Icon(icon, size: 24, color: const Color(0xFF2D5BFF)),
+          Icon(icon, size: 24, color: AppColors.brandBlue),
           const SizedBox(height: 8),
           Text(
             count,
-            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Color(0xFF1F2937)),
+            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
           ),
           const SizedBox(height: 4),
           Text(
             label,
-            style: const TextStyle(fontSize: 11, color: Color(0xFF6B7280)),
+            style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
             textAlign: TextAlign.center,
           ),
         ],
@@ -348,61 +352,58 @@ class _ProfileScreenState extends State<ProfileScreen> {
           children: [
             _buildMenuItem(
               icon: Icons.bookmark_rounded,
-              title: 'My Saved Bonds',
-              subtitle: 'View and manage your bonds',
+              title: ProfileStrings.mySavedBonds,
+              subtitle: ProfileStrings.viewAndManageYourBonds,
               onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MyBondsScreen())),
             ),
             _buildDivider(),
             _buildMenuItem(
               icon: Icons.history_rounded,
-              title: 'Draw History',
-              subtitle: 'Browse past and upcoming draws',
+              title: ProfileStrings.drawHistory,
+              subtitle: ProfileStrings.browsePastAndUpcomingDraws,
               onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const HistoryScreen())),
             ),
             _buildDivider(),
             _buildMenuItem(
               icon: Icons.manage_search_rounded,
-              title: 'Check History',
-              subtitle: 'View all your past bond checks',
+              title: ProfileStrings.checkHistory,
+              subtitle: ProfileStrings.viewAllYourPastBondChecks,
               onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CheckHistoryScreen())),
             ),
             _buildDivider(),
             _buildMenuItem(
               icon: Icons.download_done_rounded,
-              title: 'Downloaded Results',
-              subtitle: 'Offline draw lists saved on device',
+              title: ProfileStrings.downloadedResults,
+              subtitle: ProfileStrings.offlineDrawListsSavedOnDevice,
               onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const DownloadedResultsScreen())),
             ),
             _buildDivider(),
 
             _buildMenuItem(
               icon: Icons.info_outline_rounded,
-              title: 'About This App',
-              subtitle: 'Data disclaimer & version info',
+              title: ProfileStrings.aboutThisApp,
+              subtitle: ProfileStrings.dataDisclaimerVersionInfo,
               onTap: () {
                 showDialog(
                   context: context,
                   builder: (context) {
                     return AlertDialog(
-                      title: const Text('Prize Bond Checker'),
+                      title: const Text(AppConfig.appName),
                       content: const Column(
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'DATA NOTICE: Draw data is simulated for demonstration '
-                            'purposes as approved by the project supervisor '
-                            '(Saeed Nasir). No official National Savings API is used.',
+                            ProfileStrings.dataNoticeDrawDataIsSimulatedFor,
                           ),
                           SizedBox(height: 16),
                           Text(
-                            'Supervisor: Saeed Nasir\n'
-                            'Institution: Virtual University of Pakistan',
+                            ProfileStrings.supervisorSaeedNasirInstitutionVirtualUniversity,
                             style: TextStyle(fontSize: 13),
                           ),
                         ],
                       ),
-                      actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('OK'))],
+                      actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text(ProfileStrings.ok))],
                     );
                   },
                 );
@@ -426,7 +427,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(colors: [Color(0xFF2D5BFF), Color(0xFF8B5CF6)]),
+                  gradient: const LinearGradient(colors: [AppColors.brandBlue, AppColors.brandPurple]),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(icon, color: Colors.white, size: 20),
@@ -438,10 +439,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   children: [
                     Text(
                       title,
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Color(0xFF1F2937)),
+                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
                     ),
                     const SizedBox(height: 2),
-                    Text(subtitle, style: const TextStyle(fontSize: 13, color: Color(0xFF6B7280))),
+                    Text(subtitle, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
                   ],
                 ),
               ),
@@ -468,42 +469,42 @@ class _ProfileScreenState extends State<ProfileScreen> {
           children: [
             const Row(
               children: [
-                Icon(Icons.notifications_rounded, color: Color(0xFF2D5BFF), size: 24),
+                Icon(Icons.notifications_rounded, color: AppColors.brandBlue, size: 24),
                 SizedBox(width: 12),
                 Text(
-                  'Device Notifications',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF1F2937)),
+                  ProfileStrings.deviceNotifications,
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
                 ),
               ],
             ),
             const SizedBox(height: 20),
             _buildSwitchTile(
-              title: 'All Device Alerts',
-              subtitle: 'In-app inbox notices are still recorded when alerts are off.',
+              title: ProfileStrings.allDeviceAlerts,
+              subtitle: ProfileStrings.inAppInboxNoticesAreStillRecorded,
               value: notificationsEnabled,
-              onChanged: (value) => _saveNotifPref('all', value),
+              onChanged: (value) => _saveNotifPref(ProfileStrings.all, value),
               enabled: _notificationPreferencesLoaded && !_savingNotificationPreference,
             ),
             const SizedBox(height: 12),
             _buildSwitchTile(
-              title: 'Win Alerts',
-              subtitle: 'Device alerts for matching bonds',
+              title: ProfileStrings.winAlerts,
+              subtitle: ProfileStrings.deviceAlertsForMatchingBonds,
               value: winAlertsEnabled,
-              onChanged: (value) => _saveNotifPref('win', value),
+              onChanged: (value) => _saveNotifPref(ProfileStrings.win, value),
               enabled: _notificationPreferencesLoaded && notificationsEnabled && !_savingNotificationPreference,
             ),
             const SizedBox(height: 12),
             _buildSwitchTile(
-              title: 'Draw Alerts and Reminders',
-              subtitle: 'Device alerts for sample draws, results, and scheduled reminders',
+              title: ProfileStrings.drawAlertsAndReminders,
+              subtitle: ProfileStrings.deviceAlertsForSampleDrawsResultsAnd,
               value: drawRemindersEnabled,
-              onChanged: (value) => _saveNotifPref('draw', value),
+              onChanged: (value) => _saveNotifPref(ProfileStrings.draw, value),
               enabled: _notificationPreferencesLoaded && notificationsEnabled && !_savingNotificationPreference,
             ),
             const SizedBox(height: 12),
             _buildSwitchTile(
-              title: 'Marketplace Alerts',
-              subtitle: 'Unavailable in the offline demo',
+              title: ProfileStrings.marketplaceAlerts,
+              subtitle: ProfileStrings.unavailableInTheOfflineDemo,
               value: marketplaceAlertsEnabled,
               onChanged: null,
               enabled: false,
@@ -526,7 +527,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       decoration: BoxDecoration(
         color: const Color(0xFFF9FAFB),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        border: Border.all(color: AppColors.border),
       ),
       child: Row(
         children: [
@@ -539,18 +540,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
-                    color: enabled ? const Color(0xFF1F2937) : const Color(0xFF9CA3AF),
+                    color: enabled ? AppColors.textPrimary : const Color(0xFF9CA3AF),
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   subtitle,
-                  style: TextStyle(fontSize: 12, color: enabled ? const Color(0xFF6B7280) : const Color(0xFF9CA3AF)),
+                  style: TextStyle(fontSize: 12, color: enabled ? AppColors.textSecondary : const Color(0xFF9CA3AF)),
                 ),
               ],
             ),
           ),
-          Switch(value: value, onChanged: enabled ? onChanged : null, activeColor: const Color(0xFF2D5BFF)),
+          Switch(value: value, onChanged: enabled ? onChanged : null, activeColor: AppColors.brandBlue),
         ],
       ),
     );
@@ -564,10 +565,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
         child: OutlinedButton.icon(
           onPressed: _showLogoutDialog,
           icon: const Icon(Icons.logout_rounded),
-          label: const Text('Logout'),
+          label: const Text(ProfileStrings.logout),
           style: OutlinedButton.styleFrom(
-            foregroundColor: const Color(0xFFEF4444),
-            side: const BorderSide(color: Color(0xFFEF4444)),
+            foregroundColor: AppColors.error,
+            side: const BorderSide(color: AppColors.error),
             padding: const EdgeInsets.symmetric(vertical: 16),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           ),
@@ -579,7 +580,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget _buildDivider() {
     return const Padding(
       padding: EdgeInsets.symmetric(horizontal: 16),
-      child: Divider(height: 1, color: Color(0xFFE5E7EB)),
+      child: Divider(height: 1, color: AppColors.border),
     );
   }
 
@@ -596,18 +597,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
       builder: (context) => StatefulBuilder(
         builder: (context, update) => AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          title: const Text('Edit Profile'),
+          title: const Text(ProfileStrings.editProfile),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                _profileField('Full Name', Icons.person, name, (value) => name = value),
+                _profileField(ProfileStrings.fullName, Icons.person, name, (value) => name = value),
                 const SizedBox(height: 16),
-                _profileField('Email', Icons.email, email, (value) => email = value),
+                _profileField(ProfileStrings.email, Icons.email, email, (value) => email = value),
                 const SizedBox(height: 16),
-                _profileField('Phone', Icons.phone, phone, (value) => phone = value),
+                _profileField(ProfileStrings.phone, Icons.phone, phone, (value) => phone = value),
                 const SizedBox(height: 16),
-                _profileField('City', Icons.location_on, city, (value) => city = value),
+                _profileField(ProfileStrings.city, Icons.location_on, city, (value) => city = value),
                 if (error != null) ...[
                   const SizedBox(height: 12),
                   Text(error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
@@ -616,7 +617,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
           ),
           actions: [
-            TextButton(onPressed: saving ? null : () => Navigator.pop(context), child: const Text('Cancel')),
+            TextButton(onPressed: saving ? null : () => Navigator.pop(context), child: const Text(ProfileStrings.cancel)),
             ElevatedButton(
               onPressed: saving
                   ? null
@@ -628,16 +629,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       } on AccountException catch (failure) {
                         if (context.mounted) update(() => error = failure.message);
                       } catch (_) {
-                        if (context.mounted) update(() => error = 'Could not save these changes.');
+                        if (context.mounted) update(() => error = ProfileStrings.couldNotSaveTheseChanges);
                       } finally {
                         if (context.mounted) update(() => saving = false);
                       }
                     },
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF2D5BFF),
+                backgroundColor: AppColors.brandBlue,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
-              child: const Text('Save', style: TextStyle(color: Colors.white)),
+              child: const Text(ProfileStrings.save, style: TextStyle(color: Colors.white)),
             ),
           ],
         ),
@@ -645,7 +646,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
     if (updated == true && mounted && AuthService.canUseStorage(_storage)) {
       _loadUserProfile();
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Profile updated successfully!')));
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(ProfileStrings.profileUpdatedSuccessfully)));
     }
   }
 
@@ -666,10 +667,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
       context: context,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Logout'),
-        content: const Text('Are you sure you want to logout?'),
+        title: const Text(ProfileStrings.logout),
+        content: const Text(ProfileStrings.areYouSureYouWantToLogout),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text(ProfileStrings.cancel)),
           ElevatedButton(
             onPressed: () async {
               try {
@@ -677,7 +678,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               } catch (_) {
                 if (mounted) {
                   ScaffoldMessenger.of(this.context).showSnackBar(
-                    const SnackBar(content: Text('Signed out. The account may still be selected after restarting the app.')),
+                    const SnackBar(content: Text(ProfileStrings.signedOutTheAccountMayStillBe)),
                   );
                 }
               }
@@ -690,10 +691,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
               }
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFEF4444),
+              backgroundColor: AppColors.error,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
-            child: const Text('Logout', style: TextStyle(color: Colors.white)),
+            child: const Text(ProfileStrings.logout, style: TextStyle(color: Colors.white)),
           ),
         ],
       ),
@@ -721,7 +722,7 @@ class _DownloadedResultsScreenState extends State<DownloadedResultsScreen> {
   Future<void> _loadFiles() async {
     final dir = await getApplicationDocumentsDirectory();
     final all = dir.listSync();
-    final pdfs = all.whereType<File>().where((f) => f.path.endsWith('.pdf')).toList()
+    final pdfs = all.whereType<File>().where((f) => f.path.endsWith(ProfileStrings.pdf)).toList()
       ..sort((a, b) => b.lastModifiedSync().compareTo(a.lastModifiedSync()));
     if (mounted) {
       setState(() {
@@ -736,43 +737,43 @@ class _DownloadedResultsScreenState extends State<DownloadedResultsScreen> {
     await _loadFiles();
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('File deleted'), backgroundColor: Color(0xFFEF4444), behavior: SnackBarBehavior.floating),
+        const SnackBar(content: Text(ProfileStrings.fileDeleted), backgroundColor: AppColors.error, behavior: SnackBarBehavior.floating),
       );
     }
   }
 
   String _friendlyName(File file) {
-    final name = file.uri.pathSegments.last.replaceAll('.pdf', '');
-    return name.replaceAll('Draw_', 'Draw #').replaceAll('__', ' ').replaceAll('_', ' • ').replaceAll('Rs  ', 'Rs. ');
+    final name = file.uri.pathSegments.last.replaceAll(ProfileStrings.pdf, StringTokens.empty);
+    return name.replaceAll(ProfileStrings.reportFilePrefix, ProfileStrings.drawNumberPrefix).replaceAll(StringTokens.doubleUnderscore, StringTokens.space).replaceAll(StringTokens.underscore, StringTokens.bulletSeparator).replaceAll(ProfileStrings.rs, ProfileStrings.rupeesPrefix);
   }
 
   String _fileSize(File file) {
     final bytes = file.lengthSync();
-    if (bytes < 1024) return '$bytes B';
-    if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(1)} KB';
-    return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+    if (bytes < 1024) return '$bytes${ProfileStrings.b}';
+    if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(1)}${ProfileStrings.kb}';
+    return '${(bytes / (1024 * 1024)).toStringAsFixed(1)}${ProfileStrings.mb}';
   }
 
   String _savedOn(File file) {
     final dt = file.lastModifiedSync();
-    return '${dt.day}/${dt.month}/${dt.year}  ${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
+    return '${dt.day}${StringTokens.slash}${dt.month}${StringTokens.slash}${dt.year}${StringTokens.doubleSpace}${dt.hour.toString().padLeft(2, ProfileStrings.digitZero)}${StringTokens.colon}${dt.minute.toString().padLeft(2, ProfileStrings.digitZero)}';
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFBFC),
+      backgroundColor: AppColors.background,
       body: Column(
         children: [
           _buildHeader(),
           Expanded(
             child: _isLoading
-                ? const Center(child: CircularProgressIndicator(color: Color(0xFF2D5BFF)))
+                ? const Center(child: CircularProgressIndicator(color: AppColors.brandBlue))
                 : _pdfFiles.isEmpty
                 ? _buildEmptyState()
                 : RefreshIndicator(
                     onRefresh: _loadFiles,
-                    color: const Color(0xFF2D5BFF),
+                    color: AppColors.brandBlue,
                     child: ListView.builder(
                       padding: const EdgeInsets.all(20),
                       itemCount: _pdfFiles.length,
@@ -789,7 +790,7 @@ class _DownloadedResultsScreenState extends State<DownloadedResultsScreen> {
     return Container(
       decoration: const BoxDecoration(
         gradient: LinearGradient(
-          colors: [Color(0xFF2D5BFF), Color(0xFF8B5CF6)],
+          colors: [AppColors.brandBlue, AppColors.brandPurple],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -807,7 +808,7 @@ class _DownloadedResultsScreenState extends State<DownloadedResultsScreen> {
               ),
               const Expanded(
                 child: Text(
-                  'Downloaded Results',
+                  ProfileStrings.downloadedResults,
                   style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold),
                 ),
               ),
@@ -825,7 +826,7 @@ class _DownloadedResultsScreenState extends State<DownloadedResultsScreen> {
                   const Icon(Icons.offline_pin, color: Colors.white, size: 16),
                   const SizedBox(width: 6),
                   Text(
-                    '${_pdfFiles.length} file${_pdfFiles.length != 1 ? 's' : ''} available offline',
+                    '${_pdfFiles.length}${ProfileStrings.file}${_pdfFiles.length != 1 ? ProfileStrings.s : StringTokens.empty}${ProfileStrings.availableOffline}',
                     style: const TextStyle(color: Colors.white, fontSize: 13),
                   ),
                 ],
@@ -845,7 +846,7 @@ class _DownloadedResultsScreenState extends State<DownloadedResultsScreen> {
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.only(right: 20),
         margin: const EdgeInsets.only(bottom: 14),
-        decoration: BoxDecoration(color: const Color(0xFFEF4444), borderRadius: BorderRadius.circular(20)),
+        decoration: BoxDecoration(color: AppColors.error, borderRadius: BorderRadius.circular(20)),
         child: const Icon(Icons.delete_outline, color: Colors.white, size: 28),
       ),
       confirmDismiss: (_) async {
@@ -853,14 +854,14 @@ class _DownloadedResultsScreenState extends State<DownloadedResultsScreen> {
           context: context,
           builder: (_) => AlertDialog(
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-            title: const Text('Delete File'),
-            content: const Text('Remove this PDF from your device?'),
+            title: const Text(ProfileStrings.deleteFile),
+            content: const Text(ProfileStrings.removeThisPdfFromYourDevice),
             actions: [
-              TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+              TextButton(onPressed: () => Navigator.pop(context, false), child: const Text(ProfileStrings.cancel)),
               ElevatedButton(
                 onPressed: () => Navigator.pop(context, true),
-                style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFEF4444)),
-                child: const Text('Delete', style: TextStyle(color: Colors.white)),
+                style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
+                child: const Text(ProfileStrings.delete, style: TextStyle(color: Colors.white)),
               ),
             ],
           ),
@@ -887,12 +888,12 @@ class _DownloadedResultsScreenState extends State<DownloadedResultsScreen> {
                     width: 52,
                     height: 52,
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(colors: [Color(0xFFEF4444), Color(0xFFDC2626)]),
+                      gradient: const LinearGradient(colors: [AppColors.error, Color(0xFFDC2626)]),
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: const Center(
                       child: Text(
-                        'PDF',
+                        ProfileStrings.pdf2,
                         style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
                       ),
                     ),
@@ -904,18 +905,18 @@ class _DownloadedResultsScreenState extends State<DownloadedResultsScreen> {
                       children: [
                         Text(
                           _friendlyName(file),
-                          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Color(0xFF1F2937)),
+                          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
                         ),
                         const SizedBox(height: 4),
                         Row(
                           children: [
-                            const Icon(Icons.calendar_today, size: 12, color: Color(0xFF6B7280)),
+                            const Icon(Icons.calendar_today, size: 12, color: AppColors.textSecondary),
                             const SizedBox(width: 4),
-                            Text(_savedOn(file), style: const TextStyle(fontSize: 12, color: Color(0xFF6B7280))),
+                            Text(_savedOn(file), style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                             const SizedBox(width: 12),
-                            const Icon(Icons.storage, size: 12, color: Color(0xFF6B7280)),
+                            const Icon(Icons.storage, size: 12, color: AppColors.textSecondary),
                             const SizedBox(width: 4),
-                            Text(_fileSize(file), style: const TextStyle(fontSize: 12, color: Color(0xFF6B7280))),
+                            Text(_fileSize(file), style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                           ],
                         ),
                         const SizedBox(height: 6),
@@ -923,14 +924,14 @@ class _DownloadedResultsScreenState extends State<DownloadedResultsScreen> {
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(color: const Color(0xFFD1FAE5), borderRadius: BorderRadius.circular(8)),
                           child: const Text(
-                            '✓ Available Offline',
+                            ProfileStrings.availableOfflineWithCheck,
                             style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF059669)),
                           ),
                         ),
                       ],
                     ),
                   ),
-                  const Icon(Icons.open_in_new, size: 18, color: Color(0xFF2D5BFF)),
+                  const Icon(Icons.open_in_new, size: 18, color: AppColors.brandBlue),
                 ],
               ),
             ),
@@ -949,32 +950,32 @@ class _DownloadedResultsScreenState extends State<DownloadedResultsScreen> {
             width: 90,
             height: 90,
             decoration: BoxDecoration(
-              gradient: const LinearGradient(colors: [Color(0xFFEFF6FF), Color(0xFFF5F3FF)]),
+              gradient: const LinearGradient(colors: [AppColors.blueTint, Color(0xFFF5F3FF)]),
               borderRadius: BorderRadius.circular(45),
             ),
-            child: const Icon(Icons.download_outlined, size: 44, color: Color(0xFF8B5CF6)),
+            child: const Icon(Icons.download_outlined, size: 44, color: AppColors.brandPurple),
           ),
           const SizedBox(height: 20),
           const Text(
-            'No downloads yet',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Color(0xFF1F2937)),
+            ProfileStrings.noDownloadsYet,
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
           ),
           const SizedBox(height: 8),
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: 40),
             child: Text(
-              'Download draw result PDFs from Draw History for offline checking.',
+              ProfileStrings.downloadDrawResultPdfsFromDrawHistory,
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 13, color: Color(0xFF6B7280)),
+              style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
             ),
           ),
           const SizedBox(height: 24),
           ElevatedButton.icon(
             onPressed: () => Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const HistoryScreen())),
             icon: const Icon(Icons.history_rounded),
-            label: const Text('Go to Draw History'),
+            label: const Text(ProfileStrings.goToDrawHistory),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF2D5BFF),
+              backgroundColor: AppColors.brandBlue,
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),

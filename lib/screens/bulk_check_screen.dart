@@ -3,6 +3,9 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:prize_bond_checking_app/config/strings/bulk_import_strings.dart';
+import 'package:prize_bond_checking_app/config/strings/string_tokens.dart';
+import 'package:prize_bond_checking_app/config/app_colors.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:prize_bond_checking_app/config/app_config.dart';
 import 'package:flutter/foundation.dart';
@@ -28,7 +31,7 @@ class _BulkCheckScreenState extends State<BulkCheckScreen> {
 
   static const _maxInputBytes = 256 * 1024;
   static const _maxEntries = 1000;
-  static const _sizeError = 'Use at most 256 KiB of TXT, CSV, or pasted input per batch.';
+  static const _sizeError = BulkImportStrings.sizeError;
 
   final TextEditingController _pasteController = TextEditingController();
   final _checking = BondCheckingService();
@@ -79,7 +82,7 @@ class _BulkCheckScreenState extends State<BulkCheckScreen> {
     try {
       final picked = await FilePicker.pickFiles(
         type: FileType.custom,
-        allowedExtensions: ['txt', 'csv'],
+        allowedExtensions: [BulkImportStrings.txt, BulkImportStrings.csv],
         withReadStream: true,
       );
       if (!_isActive || picked == null || picked.files.isEmpty) return;
@@ -94,7 +97,7 @@ class _BulkCheckScreenState extends State<BulkCheckScreen> {
     } on FormatException catch (error) {
       if (_isActive) _showInputError(error.message);
     } catch (_) {
-      if (_isActive) _showInputError('Could not read the selected file. Choose a local TXT or CSV file and try again.');
+      if (_isActive) _showInputError(BulkImportStrings.couldNotReadTheSelectedFileChoose);
     } finally {
       if (mounted) setState(() => _isPicking = false);
     }
@@ -117,13 +120,13 @@ class _BulkCheckScreenState extends State<BulkCheckScreen> {
         fileContent: _fileContent,
       );
       if (!_isActive) return;
-      if (request == null) throw StateError('No Android picker request');
+      if (request == null) throw StateError(BulkImportStrings.noAndroidPickerRequest);
       _androidRequest = request;
     } catch (_) {
       if (!_isActive) return;
       _awaitingPicker = false;
       setState(() => _isPicking = false);
-      _showInputError('Could not open the file picker. Please try again.');
+      _showInputError(BulkImportStrings.couldNotOpenTheFilePickerPlease);
       return;
     }
     await _restoreAndroidImport();
@@ -144,7 +147,7 @@ class _BulkCheckScreenState extends State<BulkCheckScreen> {
         setState(() => _isPicking = false);
         return;
       }
-      if (receipt.status == 'picking' && _awaitingPicker) return;
+      if (receipt.status == BulkImportStrings.picking && _awaitingPicker) return;
       final version = (receipt.request, receipt.status);
       if (_appliedReceipt == version) return;
       _appliedReceipt = version;
@@ -156,7 +159,7 @@ class _BulkCheckScreenState extends State<BulkCheckScreen> {
       if (_isActive) {
         _awaitingPicker = false;
         setState(() => _isPicking = false);
-        _showInputError('Could not restore the file selection. Please choose the file again.');
+        _showInputError(BulkImportStrings.couldNotRestoreTheFileSelectionPlease);
       }
     } finally {
       _loadingReceipt = false;
@@ -171,8 +174,8 @@ class _BulkCheckScreenState extends State<BulkCheckScreen> {
     var name = receipt.fileName;
     var content = receipt.fileContent;
     var error = switch (receipt.status) {
-      'picking' => 'File selection was interrupted. Choose the file again.',
-      'failed' => 'Could not read the selected file. Choose a local TXT or CSV file and try again.',
+      BulkImportStrings.picking => BulkImportStrings.fileSelectionWasInterruptedChooseTheFile,
+      BulkImportStrings.failed => BulkImportStrings.couldNotReadTheSelectedFileChoose,
       _ => receipt.error,
     };
     if (receipt.selectedName case final selectedName?) {
@@ -180,7 +183,7 @@ class _BulkCheckScreenState extends State<BulkCheckScreen> {
         content = utf8.decode(receipt.selectedBytes!);
         name = selectedName;
       } on FormatException {
-        error = 'Use a UTF-8 TXT or CSV file.';
+        error = BulkImportStrings.useAUtf8TxtOrCsv;
       }
     }
     setState(() {
@@ -203,7 +206,7 @@ class _BulkCheckScreenState extends State<BulkCheckScreen> {
     try {
       if (_androidRequest != null) await _clearPendingImport();
     } catch (error) {
-      debugPrint('Could not discard the bulk import (${error.runtimeType}).');
+      debugPrint('${BulkImportStrings.couldNotDiscardTheBulkImport}${error.runtimeType}${StringTokens.closeParenPeriod}');
     }
   }
 
@@ -213,7 +216,7 @@ class _BulkCheckScreenState extends State<BulkCheckScreen> {
         file.readStream ??
         (file.path != null ? File(file.path!).openRead() : null) ??
         (file.bytes != null ? Stream.value(file.bytes!) : null);
-    if (stream == null) throw const FormatException('Could not read the selected file.');
+    if (stream == null) throw const FormatException(BulkImportStrings.couldNotReadTheSelectedFile);
 
     final bytes = BytesBuilder(copy: false);
     await for (final chunk in stream) {
@@ -224,14 +227,14 @@ class _BulkCheckScreenState extends State<BulkCheckScreen> {
     try {
       return utf8.decode(bytes.takeBytes());
     } on FormatException {
-      throw const FormatException('Use a UTF-8 TXT or CSV file.');
+      throw const FormatException(BulkImportStrings.useAUtf8TxtOrCsv);
     }
   }
 
   void _showInputError(String message) {
     ScaffoldMessenger.of(
       context,
-    ).showSnackBar(SnackBar(content: Text(message), backgroundColor: const Color(0xFFEF4444)));
+    ).showSnackBar(SnackBar(content: Text(message), backgroundColor: AppColors.error));
   }
 
   List<String> _parseTokens(String content) {
@@ -241,15 +244,15 @@ class _BulkCheckScreenState extends State<BulkCheckScreen> {
     void addField(int start, int end) {
       var token = content.substring(start, end).trim();
       if (token.isEmpty) return;
-      if (++entries > _maxEntries) throw const FormatException('Use at most 1,000 entries per batch.');
-      if (token.length == 8 && token.startsWith('"') && token.endsWith('"')) {
-        final unquoted = token.substring(1, 7);
+      if (++entries > _maxEntries) throw const FormatException(BulkImportStrings.useAtMost1000EntriesPer);
+      if (token.length == AppConfig.bondNumberLength + 2 && token.startsWith(StringTokens.doubleQuote) && token.endsWith(StringTokens.doubleQuote)) {
+        final unquoted = token.substring(1, token.length - 1);
         if (BondNumberExtractor.isValidBondNumber(unquoted)) token = unquoted;
       }
       tokens.add(token);
     }
 
-    var start = content.startsWith('\uFEFF') ? 1 : 0;
+    var start = content.startsWith(StringTokens.byteOrderMark) ? 1 : 0;
     var quoted = false;
     for (var index = start; index < content.length; index++) {
       switch (content.codeUnitAt(index)) {
@@ -269,14 +272,14 @@ class _BulkCheckScreenState extends State<BulkCheckScreen> {
   Future<void> _checkAll() async {
     if (_isPicking || _isChecking || !_isActive) return;
     final parts = [_fileContent, _pasteController.text].whereType<String>().where((part) => part.isNotEmpty);
-    final combined = parts.join('\n');
+    final combined = parts.join(StringTokens.newLine);
     final List<String> tokens;
     try {
       if (combined.length > _maxInputBytes || utf8.encode(combined).length > _maxInputBytes) {
         throw const FormatException(_sizeError);
       }
       tokens = _parseTokens(combined);
-      if (tokens.isEmpty) throw const FormatException('Pick a file or paste bond numbers first.');
+      if (tokens.isEmpty) throw const FormatException(BulkImportStrings.pickAFileOrPasteBondNumbers);
     } on FormatException catch (error) {
       _showInputError(error.message);
       return;
@@ -307,7 +310,7 @@ class _BulkCheckScreenState extends State<BulkCheckScreen> {
       _interruptedTokens = tokens;
       if (_isActive) {
         _showInputError(
-          'Batch stopped after ${nextResults.length} of ${tokens.length} entries. Tap Check All to retry.',
+          '${BulkImportStrings.batchStoppedAfter}${nextResults.length}${BulkImportStrings.ofText}${tokens.length}${BulkImportStrings.entriesTapCheckAllToRetry}',
         );
       }
     } finally {
@@ -330,7 +333,7 @@ class _BulkCheckScreenState extends State<BulkCheckScreen> {
         if (didPop && _androidRequest != null) unawaited(_discardOnBack());
       },
       child: Scaffold(
-        backgroundColor: const Color(0xFFFAFBFC),
+        backgroundColor: AppColors.background,
         body: Column(
           children: [
             _buildHeader(),
@@ -357,7 +360,7 @@ class _BulkCheckScreenState extends State<BulkCheckScreen> {
     return Container(
       decoration: const BoxDecoration(
         gradient: LinearGradient(
-          colors: [Color(0xFF2D5BFF), Color(0xFF8B5CF6)],
+          colors: [AppColors.brandBlue, AppColors.brandPurple],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -378,7 +381,7 @@ class _BulkCheckScreenState extends State<BulkCheckScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'Upload Bond List',
+                    BulkImportStrings.uploadBondList,
                     style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 4),
@@ -404,8 +407,8 @@ class _BulkCheckScreenState extends State<BulkCheckScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'Batch Input',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF1F2937)),
+            BulkImportStrings.batchInput,
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
           ),
           const SizedBox(height: 16),
           SizedBox(
@@ -413,10 +416,10 @@ class _BulkCheckScreenState extends State<BulkCheckScreen> {
             child: OutlinedButton.icon(
               onPressed: _isChecking || _isPicking ? null : _pickFile,
               icon: const Icon(Icons.upload_file),
-              label: Text(_fileName == null ? 'Pick TXT or CSV File' : _fileName!),
+              label: Text(_fileName == null ? BulkImportStrings.pickTxtOrCsvFile : _fileName!),
               style: OutlinedButton.styleFrom(
-                foregroundColor: const Color(0xFF2D5BFF),
-                side: const BorderSide(color: Color(0xFF2D5BFF)),
+                foregroundColor: AppColors.brandBlue,
+                side: const BorderSide(color: AppColors.brandBlue),
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
@@ -429,8 +432,8 @@ class _BulkCheckScreenState extends State<BulkCheckScreen> {
             maxLines: 6,
             keyboardType: TextInputType.multiline,
             decoration: InputDecoration(
-              hintText: 'Paste numbers separated by new lines or commas',
-              prefixIcon: const Icon(Icons.content_paste, color: Color(0xFF2D5BFF)),
+              hintText: BulkImportStrings.pasteNumbersSeparatedByNewLinesOr,
+              prefixIcon: const Icon(Icons.content_paste, color: AppColors.brandBlue),
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
               filled: true,
               fillColor: const Color(0xFFF9FAFB),
@@ -448,9 +451,9 @@ class _BulkCheckScreenState extends State<BulkCheckScreen> {
                       child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                     )
                   : const Icon(Icons.checklist_rtl),
-              label: Text(_isChecking ? 'Checking...' : 'Check All'),
+              label: Text(_isChecking ? BulkImportStrings.checkingInProgress : BulkImportStrings.checkAll),
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF2D5BFF),
+                backgroundColor: AppColors.brandBlue,
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -468,18 +471,16 @@ class _BulkCheckScreenState extends State<BulkCheckScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        border: Border.all(color: AppColors.border),
       ),
       child: Row(
         children: [
-          const Icon(Icons.summarize_outlined, color: Color(0xFF2D5BFF)),
+          const Icon(Icons.summarize_outlined, color: AppColors.brandBlue),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              '${AppConfig.simulatedResultsLabel}\n'
-              '${_count(BondCheckOutcome.win)} wins • ${_count(BondCheckOutcome.noWin)} no win • '
-              '${_count(BondCheckOutcome.resultsUnavailable)} unavailable • ${_results.where((row) => row.skipped).length} skipped',
-              style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF1F2937)),
+              '${AppConfig.simulatedResultsLabel}${StringTokens.newLine}${_count(BondCheckOutcome.win)}${BulkImportStrings.wins}${_count(BondCheckOutcome.noWin)}${BulkImportStrings.noWin}${_count(BondCheckOutcome.resultsUnavailable)}${BulkImportStrings.unavailable}${_results.where((row) => row.skipped).length}${BulkImportStrings.skipped}',
+              style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.textPrimary),
             ),
           ),
         ],
@@ -492,10 +493,10 @@ class _BulkCheckScreenState extends State<BulkCheckScreen> {
     final win = check?.win;
     final isWin = win != null;
     final color = result.skipped
-        ? const Color(0xFFEF4444)
+        ? AppColors.error
         : isWin
         ? const Color(0xFF059669)
-        : const Color(0xFF6B7280);
+        : AppColors.textSecondary;
     final bg = result.skipped
         ? const Color(0xFFFEF2F2)
         : isWin
@@ -503,10 +504,10 @@ class _BulkCheckScreenState extends State<BulkCheckScreen> {
         : const Color(0xFFF3F4F6);
 
     final subtitle = switch (check?.outcome) {
-      BondCheckOutcome.win => 'Won • ${win!.position} ${win.amount} • Draw #${win.drawNumber}',
-      BondCheckOutcome.noWin => 'No Win • ${check!.coverage.summary}',
-      BondCheckOutcome.resultsUnavailable => 'Results Unavailable • ${check!.coverage.summary}',
-      null => 'Invalid token skipped',
+      BondCheckOutcome.win => '${BulkImportStrings.won}${win!.position}${StringTokens.space}${win.amount}${BulkImportStrings.draw}${win.drawNumber}',
+      BondCheckOutcome.noWin => '${BulkImportStrings.noWinDetailPrefix}${check!.coverage.summary}',
+      BondCheckOutcome.resultsUnavailable => '${BulkImportStrings.resultsUnavailable}${check!.coverage.summary}',
+      null => BulkImportStrings.invalidTokenSkipped,
     };
 
     return Container(
@@ -528,7 +529,7 @@ class _BulkCheckScreenState extends State<BulkCheckScreen> {
                   result.number,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, fontFamily: 'monospace', color: color),
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, fontFamily: BulkImportStrings.monospace, color: color),
                 ),
                 const SizedBox(height: 2),
                 Text(subtitle, style: TextStyle(fontSize: 12, color: color)),

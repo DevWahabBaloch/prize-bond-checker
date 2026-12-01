@@ -1,3 +1,6 @@
+import 'package:prize_bond_checking_app/config/strings/bond_check_strings.dart';
+import 'package:prize_bond_checking_app/config/strings/string_tokens.dart';
+import 'package:prize_bond_checking_app/config/app_colors.dart';
 import 'package:prize_bond_checking_app/models/bond_check_result.dart';
 import 'package:flutter/material.dart';
 import 'package:prize_bond_checking_app/services/auth_service.dart';
@@ -14,30 +17,30 @@ class CheckHistoryScreen extends StatefulWidget {
 class _CheckHistoryScreenState extends State<CheckHistoryScreen> {
   late final _storage = AuthService.requireStorage();
 
-  String _selectedDenomination = 'All';
-  String _selectedResult = 'All';
+  String _selectedDenomination = AppConfig.allFilter;
+  String _selectedResult = AppConfig.allFilter;
 
-  final List<String> denominations = ['All', ...AppConfig.denominations];
-  final List<String> results = ['All', ...BondCheckOutcome.values.map((outcome) => outcome.label)];
+  static const denominations = AppConfig.denominationFilters;
+  final List<String> results = [AppConfig.allFilter, ...BondCheckOutcome.values.map((outcome) => outcome.label)];
 
   List<CheckRecord> _filtered(List<CheckRecord> all) {
     return all.where((r) {
-      final matchDenom = _selectedDenomination == 'All' || r.denomination == _selectedDenomination;
-      final matchResult = _selectedResult == 'All' || r.resultStatus == _selectedResult;
+      final matchDenom = _selectedDenomination == AppConfig.allFilter || r.denomination == _selectedDenomination;
+      final matchResult = _selectedResult == AppConfig.allFilter || r.resultStatus == _selectedResult;
       return matchDenom && matchResult;
     }).toList()..sort((a, b) => b.checkedAt.compareTo(a.checkedAt));
   }
 
   String _formatDateTime(DateTime dt) {
-    final months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    final months = [BondCheckStrings.jan, BondCheckStrings.feb, BondCheckStrings.mar, BondCheckStrings.apr, BondCheckStrings.may, BondCheckStrings.jun, BondCheckStrings.jul, BondCheckStrings.aug, BondCheckStrings.sep, BondCheckStrings.oct, BondCheckStrings.nov, BondCheckStrings.dec];
     final hour = dt.hour > 12
         ? dt.hour - 12
         : dt.hour == 0
         ? 12
         : dt.hour;
-    final ampm = dt.hour >= 12 ? 'PM' : 'AM';
-    final min = dt.minute.toString().padLeft(2, '0');
-    return '${months[dt.month - 1]} ${dt.day}, ${dt.year}  $hour:$min $ampm';
+    final ampm = dt.hour >= 12 ? BondCheckStrings.pm : BondCheckStrings.am;
+    final min = dt.minute.toString().padLeft(2, BondCheckStrings.digitZero);
+    return '${months[dt.month - 1]}${StringTokens.space}${dt.day}${StringTokens.commaSpace}${dt.year}${StringTokens.doubleSpace}$hour${StringTokens.colon}$min${StringTokens.space}$ampm';
   }
 
   @override
@@ -49,7 +52,7 @@ class _CheckHistoryScreenState extends State<CheckHistoryScreen> {
     final horizontalPagePadding = isWide ? 24.0 : 20.0;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFBFC),
+      backgroundColor: AppColors.background,
       body: Center(
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: maxContentWidth),
@@ -82,7 +85,7 @@ class _CheckHistoryScreenState extends State<CheckHistoryScreen> {
     return Container(
       decoration: const BoxDecoration(
         gradient: LinearGradient(
-          colors: [Color(0xFF2D5BFF), Color(0xFF8B5CF6)],
+          colors: [AppColors.brandBlue, AppColors.brandPurple],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -101,7 +104,7 @@ class _CheckHistoryScreenState extends State<CheckHistoryScreen> {
               ),
               Expanded(
                 child: Text(
-                  'Check History',
+                  BondCheckStrings.checkHistory,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(color: Colors.white, fontSize: isWide ? 24 : 22, fontWeight: FontWeight.bold),
@@ -114,7 +117,7 @@ class _CheckHistoryScreenState extends State<CheckHistoryScreen> {
                   if (box.isEmpty) return const SizedBox.shrink();
                   return IconButton(
                     icon: const Icon(Icons.delete_sweep_outlined, color: Colors.white),
-                    tooltip: 'Clear all history',
+                    tooltip: BondCheckStrings.clearAllHistory,
                     onPressed: () => _confirmClearAll(box),
                   );
                 },
@@ -132,7 +135,7 @@ class _CheckHistoryScreenState extends State<CheckHistoryScreen> {
                 children: [
                   Icon(Icons.history_rounded, color: Colors.white, size: 16),
                   SizedBox(width: 6),
-                  Text('All previous bond checks', style: TextStyle(color: Colors.white, fontSize: 13)),
+                  Text(BondCheckStrings.allPreviousBondChecks, style: TextStyle(color: Colors.white, fontSize: 13)),
                 ],
               ),
             ),
@@ -150,8 +153,8 @@ class _CheckHistoryScreenState extends State<CheckHistoryScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'Denomination',
-            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF6B7280)),
+            BondCheckStrings.denomination,
+            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
           ),
           const SizedBox(height: 8),
           SizedBox(
@@ -169,12 +172,12 @@ class _CheckHistoryScreenState extends State<CheckHistoryScreen> {
                     selected: sel,
                     onSelected: (_) => setState(() => _selectedDenomination = d),
                     backgroundColor: Colors.white,
-                    selectedColor: const Color(0xFFEFF6FF),
+                    selectedColor: AppColors.blueTint,
                     labelStyle: TextStyle(
-                      color: sel ? const Color(0xFF2D5BFF) : const Color(0xFF6B7280),
+                      color: sel ? AppColors.brandBlue : AppColors.textSecondary,
                       fontWeight: sel ? FontWeight.w600 : FontWeight.normal,
                     ),
-                    side: BorderSide(color: sel ? const Color(0xFF2D5BFF) : const Color(0xFFE5E7EB)),
+                    side: BorderSide(color: sel ? AppColors.brandBlue : AppColors.border),
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     visualDensity: VisualDensity.compact,
                   ),
@@ -190,12 +193,12 @@ class _CheckHistoryScreenState extends State<CheckHistoryScreen> {
               children: results.map((r) {
                 final sel = _selectedResult == r;
                 Color color;
-                if (r == 'Won')
+                if (r == BondCheckStrings.won)
                   color = const Color(0xFF059669);
-                else if (r == 'No Win')
+                else if (r == BondCheckStrings.noWin)
                   color = const Color(0xFFF59E0B);
                 else
-                  color = const Color(0xFF2D5BFF);
+                  color = AppColors.brandBlue;
                 return Padding(
                   padding: const EdgeInsets.only(right: 8),
                   child: FilterChip(
@@ -205,10 +208,10 @@ class _CheckHistoryScreenState extends State<CheckHistoryScreen> {
                     backgroundColor: Colors.white,
                     selectedColor: color.withOpacity(0.1),
                     labelStyle: TextStyle(
-                      color: sel ? color : const Color(0xFF6B7280),
+                      color: sel ? color : AppColors.textSecondary,
                       fontWeight: sel ? FontWeight.w600 : FontWeight.normal,
                     ),
-                    side: BorderSide(color: sel ? color : const Color(0xFFE5E7EB)),
+                    side: BorderSide(color: sel ? color : AppColors.border),
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     visualDensity: VisualDensity.compact,
                   ),
@@ -222,7 +225,7 @@ class _CheckHistoryScreenState extends State<CheckHistoryScreen> {
   }
 
   Widget _buildCard(CheckRecord record) {
-    final isWin = record.resultStatus == 'Won';
+    final isWin = record.resultStatus == BondCheckStrings.won;
     final statusColor = isWin ? const Color(0xFF059669) : const Color(0xFFF59E0B);
     final statusBg = isWin ? const Color(0xFFD1FAE5) : const Color(0xFFFEF3C7);
 
@@ -250,15 +253,15 @@ class _CheckHistoryScreenState extends State<CheckHistoryScreen> {
                         style: const TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.bold,
-                          fontFamily: 'monospace',
-                          color: Color(0xFF1F2937),
+                          fontFamily: BondCheckStrings.monospace,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 2),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                         decoration: BoxDecoration(
-                          gradient: const LinearGradient(colors: [Color(0xFF2D5BFF), Color(0xFF8B5CF6)]),
+                          gradient: const LinearGradient(colors: [AppColors.brandBlue, AppColors.brandPurple]),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
@@ -297,12 +300,12 @@ class _CheckHistoryScreenState extends State<CheckHistoryScreen> {
               decoration: BoxDecoration(
                 color: const Color(0xFFF9FAFB),
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: const Color(0xFFE5E7EB)),
+                border: Border.all(color: AppColors.border),
               ),
 
               child: Row(
                 children: [
-                  Flexible(child: _infoChip(Icons.numbers_outlined, 'Draw #${record.drawNumber}')),
+                  Flexible(child: _infoChip(Icons.numbers_outlined, '${BondCheckStrings.drawNumberPrefix}${record.drawNumber}')),
                   const SizedBox(width: 12),
                   Flexible(child: _infoChip(Icons.calendar_today_outlined, record.drawDate)),
                   const Spacer(),
@@ -320,14 +323,14 @@ class _CheckHistoryScreenState extends State<CheckHistoryScreen> {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 13, color: const Color(0xFF6B7280)),
+        Icon(icon, size: 13, color: AppColors.textSecondary),
         const SizedBox(width: 4),
         Flexible(
           child: Text(
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 11, color: Color(0xFF6B7280)),
+            style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
           ),
         ),
       ],
@@ -341,16 +344,16 @@ class _CheckHistoryScreenState extends State<CheckHistoryScreen> {
         children: [
           Container(
             padding: const EdgeInsets.all(24),
-            decoration: const BoxDecoration(color: Color(0xFFEFF6FF), shape: BoxShape.circle),
-            child: const Icon(Icons.history_toggle_off_rounded, size: 64, color: Color(0xFF2D5BFF)),
+            decoration: const BoxDecoration(color: AppColors.blueTint, shape: BoxShape.circle),
+            child: const Icon(Icons.history_toggle_off_rounded, size: 64, color: AppColors.brandBlue),
           ),
           const SizedBox(height: 24),
           const Text(
-            'No checks yet',
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: Color(0xFF1F2937)),
+            BondCheckStrings.noChecksYet,
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
           ),
           const SizedBox(height: 8),
-          const Text('Your bond check history will appear here', style: TextStyle(fontSize: 14, color: Color(0xFF6B7280))),
+          const Text(BondCheckStrings.yourBondCheckHistoryWillAppearHere, style: TextStyle(fontSize: 14, color: AppColors.textSecondary)),
         ],
       ),
     );
@@ -361,10 +364,10 @@ class _CheckHistoryScreenState extends State<CheckHistoryScreen> {
       context: context,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Clear History'),
-        content: const Text('Are you sure you want to delete all check history? This cannot be undone.'),
+        title: const Text(BondCheckStrings.clearHistory),
+        content: const Text(BondCheckStrings.areYouSureYouWantToDelete),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text(BondCheckStrings.cancel)),
           ElevatedButton(
             onPressed: () async {
               if (!AuthService.canUseStorage(_storage)) return;
@@ -373,17 +376,17 @@ class _CheckHistoryScreenState extends State<CheckHistoryScreen> {
               Navigator.pop(context);
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
-                  content: Text('Check history cleared'),
-                  backgroundColor: Color(0xFFEF4444),
+                  content: Text(BondCheckStrings.checkHistoryCleared),
+                  backgroundColor: AppColors.error,
                   behavior: SnackBarBehavior.floating,
                 ),
               );
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFEF4444),
+              backgroundColor: AppColors.error,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
-            child: const Text('Clear All', style: TextStyle(color: Colors.white)),
+            child: const Text(BondCheckStrings.clearAll, style: TextStyle(color: Colors.white)),
           ),
         ],
       ),

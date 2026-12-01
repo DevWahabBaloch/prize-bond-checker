@@ -1,3 +1,6 @@
+import 'package:prize_bond_checking_app/config/strings/notifications_strings.dart';
+import 'package:prize_bond_checking_app/config/strings/string_tokens.dart';
+import 'package:prize_bond_checking_app/config/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:prize_bond_checking_app/services/auth_service.dart';
 import 'package:prize_bond_checking_app/services/notification_service.dart';
@@ -37,8 +40,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> with SingleTi
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text('All notifications marked as read'),
-        backgroundColor: Color(0xFF2D5BFF),
+        content: Text(NotificationsStrings.allNotificationsMarkedAsRead),
+        backgroundColor: AppColors.brandBlue,
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -49,17 +52,17 @@ class _NotificationsScreenState extends State<NotificationsScreen> with SingleTi
       context: context,
       builder: (_) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Clear All'),
-        content: const Text('Are you sure you want to delete all notifications?'),
+        title: const Text(NotificationsStrings.clearAll),
+        content: const Text(NotificationsStrings.areYouSureYouWantToDelete),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text(NotificationsStrings.cancel)),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFEF4444)),
+            style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
             onPressed: () async {
               Navigator.pop(context);
               await _service.clearAll(_storage);
             },
-            child: const Text('Clear All', style: TextStyle(color: Colors.white)),
+            child: const Text(NotificationsStrings.clearAll, style: TextStyle(color: Colors.white)),
           ),
         ],
       ),
@@ -71,7 +74,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> with SingleTi
     return ValueListenableBuilder(
       valueListenable: _storage.notifications,
       builder: (_, _, _) => Scaffold(
-        backgroundColor: const Color(0xFFFAFBFC),
+        backgroundColor: AppColors.background,
         body: Column(
           children: [
             _buildHeader(),
@@ -97,7 +100,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> with SingleTi
     return Container(
       decoration: const BoxDecoration(
         gradient: LinearGradient(
-          colors: [Color(0xFF2D5BFF), Color(0xFF8B5CF6)],
+          colors: [AppColors.brandBlue, AppColors.brandPurple],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -115,7 +118,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> with SingleTi
               ),
               const Expanded(
                 child: Text(
-                  'Notifications',
+                  NotificationsStrings.notifications,
                   style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold),
                 ),
               ),
@@ -123,23 +126,23 @@ class _NotificationsScreenState extends State<NotificationsScreen> with SingleTi
               if (unread > 0)
                 TextButton(
                   onPressed: _markAllRead,
-                  child: const Text('Mark all read', style: TextStyle(color: Colors.white, fontSize: 13)),
+                  child: const Text(NotificationsStrings.markAllRead, style: TextStyle(color: Colors.white, fontSize: 13)),
                 ),
 
               PopupMenuButton<String>(
                 icon: const Icon(Icons.more_vert, color: Colors.white),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                 onSelected: (v) {
-                  if (v == 'clear') _clearAll();
+                  if (v == NotificationsStrings.clear) _clearAll();
                 },
                 itemBuilder: (_) => [
                   const PopupMenuItem(
-                    value: 'clear',
+                    value: NotificationsStrings.clear,
                     child: Row(
                       children: [
-                        Icon(Icons.delete_outline, color: Color(0xFFEF4444)),
+                        Icon(Icons.delete_outline, color: AppColors.error),
                         SizedBox(width: 8),
-                        Text('Clear all'),
+                        Text(NotificationsStrings.clearAll2),
                       ],
                     ),
                   ),
@@ -160,7 +163,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> with SingleTi
                   const Icon(Icons.notifications_active, color: Colors.white, size: 16),
                   const SizedBox(width: 6),
                   Text(
-                    unread > 0 ? '$unread unread notification${unread > 1 ? 's' : ''}' : 'All caught up!',
+                    unread > 0 ? '$unread${NotificationsStrings.unreadNotification}${unread > 1 ? NotificationsStrings.s : StringTokens.empty}' : NotificationsStrings.allCaughtUp,
                     style: const TextStyle(color: Colors.white, fontSize: 13),
                   ),
                 ],
@@ -177,9 +180,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> with SingleTi
       color: Colors.white,
       child: TabBar(
         controller: _tabController,
-        labelColor: const Color(0xFF2D5BFF),
-        unselectedLabelColor: const Color(0xFF6B7280),
-        indicatorColor: const Color(0xFF2D5BFF),
+        labelColor: AppColors.brandBlue,
+        unselectedLabelColor: AppColors.textSecondary,
+        indicatorColor: AppColors.brandBlue,
         indicatorWeight: 3,
         labelStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
         tabs: [
@@ -187,13 +190,13 @@ class _NotificationsScreenState extends State<NotificationsScreen> with SingleTi
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Text('All'),
+                const Text(NotificationsStrings.all),
                 if (_service.unreadCount(_storage) > 0) ...[const SizedBox(width: 6), _badge(_service.unreadCount(_storage))],
               ],
             ),
           ),
-          const Tab(text: 'Wins 🎉'),
-          const Tab(text: 'Draws 📅'),
+          const Tab(text: NotificationsStrings.wins),
+          const Tab(text: NotificationsStrings.draws),
         ],
       ),
     );
@@ -202,7 +205,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> with SingleTi
   Widget _badge(int count) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: BoxDecoration(color: const Color(0xFFEF4444), borderRadius: BorderRadius.circular(10)),
+      decoration: BoxDecoration(color: AppColors.error, borderRadius: BorderRadius.circular(10)),
       child: Text(
         '$count',
         style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
@@ -220,18 +223,18 @@ class _NotificationsScreenState extends State<NotificationsScreen> with SingleTi
               width: 80,
               height: 80,
               decoration: BoxDecoration(
-                gradient: const LinearGradient(colors: [Color(0xFFEFF6FF), Color(0xFFF5F3FF)]),
+                gradient: const LinearGradient(colors: [AppColors.blueTint, Color(0xFFF5F3FF)]),
                 borderRadius: BorderRadius.circular(40),
               ),
-              child: const Icon(Icons.notifications_none, size: 40, color: Color(0xFF8B5CF6)),
+              child: const Icon(Icons.notifications_none, size: 40, color: AppColors.brandPurple),
             ),
             const SizedBox(height: 16),
             const Text(
-              'No notifications here',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Color(0xFF1F2937)),
+              NotificationsStrings.noNotificationsHere,
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
             ),
             const SizedBox(height: 6),
-            const Text('We\'ll notify you when something happens', style: TextStyle(fontSize: 13, color: Color(0xFF6B7280))),
+            const Text(NotificationsStrings.wellNotifyYouWhenSomethingHappens, style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
           ],
         ),
       );
@@ -266,32 +269,32 @@ class _NotificationCard extends StatelessWidget {
         return _TypeConfig(
           icon: Icons.emoji_events_rounded,
           gradient: const LinearGradient(colors: [Color(0xFFFBBF24), Color(0xFFF59E0B)]),
-          badgeText: 'WIN',
+          badgeText: NotificationsStrings.win,
           badgeColor: const Color(0xFFF59E0B),
           badgeBg: const Color(0xFFFEF3C7),
         );
       case NotificationType.newDraw:
         return _TypeConfig(
           icon: Icons.calendar_today_rounded,
-          gradient: const LinearGradient(colors: [Color(0xFF2D5BFF), Color(0xFF8B5CF6)]),
-          badgeText: 'DRAW',
-          badgeColor: const Color(0xFF2D5BFF),
-          badgeBg: const Color(0xFFEFF6FF),
+          gradient: const LinearGradient(colors: [AppColors.brandBlue, AppColors.brandPurple]),
+          badgeText: NotificationsStrings.draw,
+          badgeColor: AppColors.brandBlue,
+          badgeBg: AppColors.blueTint,
         );
       case NotificationType.resultsAvailable:
         return _TypeConfig(
           icon: Icons.checklist_rounded,
           gradient: const LinearGradient(colors: [Color(0xFF059669), Color(0xFF10B981)]),
-          badgeText: 'RESULTS',
+          badgeText: NotificationsStrings.results,
           badgeColor: const Color(0xFF059669),
           badgeBg: const Color(0xFFD1FAE5),
         );
       default:
         return _TypeConfig(
           icon: Icons.notifications_rounded,
-          gradient: const LinearGradient(colors: [Color(0xFF6B7280), Color(0xFF9CA3AF)]),
-          badgeText: 'INFO',
-          badgeColor: const Color(0xFF6B7280),
+          gradient: const LinearGradient(colors: [AppColors.textSecondary, Color(0xFF9CA3AF)]),
+          badgeText: NotificationsStrings.info,
+          badgeColor: AppColors.textSecondary,
           badgeBg: const Color(0xFFF3F4F6),
         );
     }
@@ -299,11 +302,11 @@ class _NotificationCard extends StatelessWidget {
 
   String _timeAgo(DateTime dt) {
     final diff = DateTime.now().difference(dt);
-    if (diff.inMinutes < 1) return 'Just now';
-    if (diff.inMinutes < 60) return '${diff.inMinutes}m ago';
-    if (diff.inHours < 24) return '${diff.inHours}h ago';
-    if (diff.inDays == 1) return 'Yesterday';
-    return '${diff.inDays}d ago';
+    if (diff.inMinutes < 1) return NotificationsStrings.justNow;
+    if (diff.inMinutes < 60) return '${diff.inMinutes}${NotificationsStrings.mAgo}';
+    if (diff.inHours < 24) return '${diff.inHours}${NotificationsStrings.hAgo}';
+    if (diff.inDays == 1) return NotificationsStrings.yesterday;
+    return '${diff.inDays}${NotificationsStrings.dAgo}';
   }
 
   @override
@@ -317,7 +320,7 @@ class _NotificationCard extends StatelessWidget {
       background: Container(
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.only(right: 20),
-        decoration: BoxDecoration(color: const Color(0xFFEF4444), borderRadius: BorderRadius.circular(20)),
+        decoration: BoxDecoration(color: AppColors.error, borderRadius: BorderRadius.circular(20)),
         child: const Icon(Icons.delete_outline, color: Colors.white, size: 28),
       ),
       onDismissed: (_) => onDismiss(),
@@ -326,9 +329,9 @@ class _NotificationCard extends StatelessWidget {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 300),
           decoration: BoxDecoration(
-            color: isUnread ? const Color(0xFFEFF6FF) : Colors.white,
+            color: isUnread ? AppColors.blueTint : Colors.white,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: isUnread ? const Color(0xFF2D5BFF).withOpacity(0.2) : const Color(0xFFE5E7EB)),
+            border: Border.all(color: isUnread ? AppColors.brandBlue.withOpacity(0.2) : AppColors.border),
             boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10, offset: const Offset(0, 2))],
           ),
           padding: const EdgeInsets.all(16),
@@ -355,7 +358,7 @@ class _NotificationCard extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: isUnread ? FontWeight.w700 : FontWeight.w600,
-                              color: const Color(0xFF1F2937),
+                              color: AppColors.textPrimary,
                             ),
                           ),
                         ),
@@ -364,13 +367,13 @@ class _NotificationCard extends StatelessWidget {
                             width: 8,
                             height: 8,
                             margin: const EdgeInsets.only(left: 6, top: 4),
-                            decoration: const BoxDecoration(color: Color(0xFF2D5BFF), shape: BoxShape.circle),
+                            decoration: const BoxDecoration(color: AppColors.brandBlue, shape: BoxShape.circle),
                           ),
                       ],
                     ),
                     const SizedBox(height: 4),
 
-                    Text(notification.body, style: const TextStyle(fontSize: 13, color: Color(0xFF6B7280), height: 1.4)),
+                    Text(notification.body, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary, height: 1.4)),
                     const SizedBox(height: 8),
 
                     Row(

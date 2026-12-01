@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:prize_bond_checking_app/config/strings/draw_data_strings.dart';
+import 'package:prize_bond_checking_app/config/strings/string_tokens.dart';
 import 'package:crypto/crypto.dart';
 import 'package:intl/intl.dart';
 
@@ -13,10 +15,10 @@ class DrawCatalog {
   DrawCatalog._(this.version, this.digest, Iterable<CatalogDraw> draws)
     : draws = List.unmodifiable(draws.toList()..sort((a, b) => a.day.compareTo(b.day)));
 
-  static const asset = 'assets/data/draws_seed.json';
+  static const asset = DrawDataStrings.asset;
   static const bundledVersion = 1;
   static const bundledCount = 21;
-  static const bundledDigest = '864bb5f35b3a3c43b9253092ca93fe9d9dd0668ca13123b59952c75679d47578';
+  static const bundledDigest = DrawDataStrings.bundledDigest;
 
   final int version;
   final String digest;
@@ -25,22 +27,22 @@ class DrawCatalog {
   factory DrawCatalog.parse(String json, {required int version, required int expectedCount, String? expectedDigest}) {
     final digest = sha256.convert(utf8.encode(json)).toString();
     if (expectedDigest != null && digest != expectedDigest) {
-      throw const FormatException('The simulated draw asset does not match its approved version.');
+      throw const FormatException(DrawDataStrings.theSimulatedDrawAssetDoesNotMatch);
     }
     final rows = jsonDecode(json);
     if (version < 1 || expectedCount < 1 || rows is! List || rows.length != expectedCount) {
-      throw const FormatException('The simulated catalog has an unexpected number of draws.');
+      throw const FormatException(DrawDataStrings.theSimulatedCatalogHasAnUnexpectedNumber);
     }
 
     final draws = <String, CatalogDraw>{};
     for (final (index, row) in rows.indexed) {
       try {
-        if (row is! Map<String, dynamic>) throw const FormatException('Expected a draw object.');
+        if (row is! Map<String, dynamic>) throw const FormatException(DrawDataStrings.expectedADrawObject);
         final draw = CatalogDraw._parse(row);
-        if (draws.containsKey(draw.id)) throw const FormatException('Duplicate draw identity.');
+        if (draws.containsKey(draw.id)) throw const FormatException(DrawDataStrings.duplicateDrawIdentity);
         draws[draw.id] = draw;
       } on FormatException catch (error) {
-        throw FormatException('Draw row ${index + 1}: ${error.message}');
+        throw FormatException('${DrawDataStrings.drawRow}${index + 1}${StringTokens.colonSpace}${error.message}');
       }
     }
     return DrawCatalog._(version, digest, draws.values);
@@ -52,8 +54,8 @@ DateTime drawCalendarDay(DateTime date) => DateTime.utc(date.year, date.month, d
 class CatalogDraw {
   CatalogDraw._(this.id, this.day, this._record, this._prizes);
 
-  static final _dateFormat = DateFormat('MMMM d, yyyy', 'en_US');
-  static final _drawNumberPattern = RegExp(r'^\d+$');
+  static final _dateFormat = DateFormat(DrawDataStrings.longDateFormat, DrawDataStrings.enUs);
+  static final _drawNumberPattern = RegExp(DrawDataStrings.digitsPattern);
 
   final String id;
   final DateTime day;
@@ -65,7 +67,7 @@ class CatalogDraw {
   static DateTime parseDay(String date) => _dateFormat.parseStrict(date, true);
 
   static String identity(String denomination, String drawNumber, DateTime day) =>
-      'draw|$denomination|$drawNumber|${day.toIso8601String().substring(0, 10)}';
+      '${DrawDataStrings.drawIdentityPrefix}$denomination${StringTokens.pipe}$drawNumber${StringTokens.pipe}${day.toIso8601String().substring(0, 10)}';
 
   static String? identityOf(DrawResult draw) {
     try {
@@ -78,52 +80,52 @@ class CatalogDraw {
   factory CatalogDraw._parse(Map<String, dynamic> row) {
     String requiredText(String key) {
       final value = row[key];
-      if (value is! String || value.trim().isEmpty) throw FormatException('Missing or invalid $key.');
+      if (value is! String || value.trim().isEmpty) throw FormatException('${DrawDataStrings.missingOrInvalid}$key${StringTokens.period}');
       return value;
     }
 
-    final drawNumber = requiredText('drawNumber');
+    final drawNumber = requiredText(DrawDataStrings.drawNumberKey);
     if (!_drawNumberPattern.hasMatch(drawNumber) || (int.tryParse(drawNumber) ?? 0) <= 0) {
-      throw const FormatException('Invalid draw number.');
+      throw const FormatException(DrawDataStrings.invalidDrawNumber);
     }
-    final denomination = requiredText('denomination');
-    if (!AppConfig.denominations.contains(denomination)) throw const FormatException('Unsupported denomination.');
-    final date = requiredText('drawDate');
+    final denomination = requiredText(DrawDataStrings.denomination);
+    if (!AppConfig.denominations.contains(denomination)) throw const FormatException(DrawDataStrings.unsupportedDenomination);
+    final date = requiredText(DrawDataStrings.drawDate);
     final day = parseDay(date);
-    if (_dateFormat.format(day) != date) throw const FormatException('Use the catalog date format.');
-    final status = requiredText('status');
-    if (!const {'completed', 'today', 'upcoming'}.contains(status) || row['daysLeft'] is! int) {
-      throw const FormatException('Invalid draw status or days left.');
+    if (_dateFormat.format(day) != date) throw const FormatException(DrawDataStrings.useTheCatalogDateFormat);
+    final status = requiredText(DrawDataStrings.status);
+    if (!const {DrawDataStrings.completed, DrawDataStrings.today, DrawDataStrings.upcoming}.contains(status) || row[DrawDataStrings.daysLeft] is! int) {
+      throw const FormatException(DrawDataStrings.invalidDrawStatusOrDaysLeft);
     }
-    final rawPrizes = row['prizeWinners'];
-    if (rawPrizes is! List) throw const FormatException('Missing prize list.');
+    final rawPrizes = row[DrawDataStrings.prizeWinners];
+    if (rawPrizes is! List) throw const FormatException(DrawDataStrings.missingPrizeList);
     final prizes = _validatedPrizes(
       rawPrizes.map((raw) {
-        if (raw is! Map<String, dynamic> || raw['number'] is! String || raw['position'] is! String || raw['amount'] is! String) {
-          throw const FormatException('Invalid prize entry.');
+        if (raw is! Map<String, dynamic> || raw[DrawDataStrings.number] is! String || raw[DrawDataStrings.position] is! String || raw[DrawDataStrings.amount] is! String) {
+          throw const FormatException(DrawDataStrings.invalidPrizeEntry);
         }
         return PrizeEntry()
-          ..number = raw['number'] as String
-          ..position = raw['position'] as String
-          ..amount = raw['amount'] as String;
+          ..number = raw[DrawDataStrings.number] as String
+          ..position = raw[DrawDataStrings.position] as String
+          ..amount = raw[DrawDataStrings.amount] as String;
       }),
-      requiredText('totalPrizes'),
+      requiredText(DrawDataStrings.totalPrizes),
     );
 
     final draw = DrawResult()
       ..drawNumber = drawNumber
       ..denomination = denomination
       ..drawDate = date
-      ..city = requiredText('city')
+      ..city = requiredText(DrawDataStrings.city)
       ..status = status
-      ..daysLeft = row['daysLeft'] as int
-      ..firstPrize = requiredText('firstPrize')
-      ..firstPrizeAmount = requiredText('firstPrizeAmount')
-      ..secondPrize = _optionalText(row, 'secondPrize')
-      ..secondPrizeAmount = _optionalText(row, 'secondPrizeAmount')
-      ..thirdPrize = _optionalText(row, 'thirdPrize')
-      ..thirdPrizeAmount = _optionalText(row, 'thirdPrizeAmount')
-      ..totalPrizes = requiredText('totalPrizes')
+      ..daysLeft = row[DrawDataStrings.daysLeft] as int
+      ..firstPrize = requiredText(DrawDataStrings.firstPrize)
+      ..firstPrizeAmount = requiredText(DrawDataStrings.firstPrizeAmount)
+      ..secondPrize = _optionalText(row, DrawDataStrings.secondPrize)
+      ..secondPrizeAmount = _optionalText(row, DrawDataStrings.secondPrizeAmount)
+      ..thirdPrize = _optionalText(row, DrawDataStrings.thirdPrize)
+      ..thirdPrizeAmount = _optionalText(row, DrawDataStrings.thirdPrizeAmount)
+      ..totalPrizes = requiredText(DrawDataStrings.totalPrizes)
       ..prizeWinners = prizes.values.toList();
     _validateTopPrizes(draw, prizes);
     return CatalogDraw._(identity(denomination, drawNumber, day), day, draw, prizes);
@@ -132,7 +134,7 @@ class CatalogDraw {
   static String? _optionalText(Map<String, dynamic> row, String key) {
     final value = row[key];
     if (value == null) return null;
-    if (value is! String || value.trim().isEmpty) throw FormatException('Invalid $key.');
+    if (value is! String || value.trim().isEmpty) throw FormatException('${DrawDataStrings.invalid}$key${StringTokens.period}');
     return value;
   }
 
@@ -140,30 +142,30 @@ class CatalogDraw {
     final prizes = <String, PrizeEntry>{};
     for (final prize in list) {
       if (!BondNumberExtractor.isValidBondNumber(prize.number) || prize.position.trim().isEmpty || prize.amount.trim().isEmpty) {
-        throw const FormatException('A prize requires a six-digit number, position, and amount.');
+        throw const FormatException(DrawDataStrings.aPrizeRequiresASixDigitNumber);
       }
       final duplicate = prizes[prize.number];
       if (duplicate != null && (duplicate.position != prize.position || duplicate.amount != prize.amount)) {
-        throw const FormatException('A winning number has conflicting prize entries.');
+        throw const FormatException(DrawDataStrings.aWinningNumberHasConflictingPrizeEntries);
       }
       prizes[prize.number] = prize;
     }
     if (prizes.isEmpty || int.tryParse(total) != prizes.length) {
-      throw const FormatException('The prize list does not contain the declared number of distinct winners.');
+      throw const FormatException(DrawDataStrings.thePrizeListDoesNotContainThe);
     }
     return prizes;
   }
 
   static void _validateTopPrizes(DrawResult draw, Map<String, PrizeEntry> prizes) {
     for (final (number, amount, position) in [
-      (draw.firstPrize, draw.firstPrizeAmount, '1st Prize'),
-      (draw.secondPrize, draw.secondPrizeAmount, '2nd Prize'),
-      (draw.thirdPrize, draw.thirdPrizeAmount, '3rd Prize'),
+      (draw.firstPrize, draw.firstPrizeAmount, DrawDataStrings.firstPrizeLabel),
+      (draw.secondPrize, draw.secondPrizeAmount, DrawDataStrings.secondPrizeLabel),
+      (draw.thirdPrize, draw.thirdPrizeAmount, DrawDataStrings.thirdPrizeLabel),
     ]) {
       if (number == null && amount == null) continue;
       final prize = prizes[number];
       if (prize == null || prize.position != position || prize.amount != amount) {
-        throw FormatException('$position summary does not match the winner list.');
+        throw FormatException('$position${DrawDataStrings.summaryDoesNotMatchTheWinnerList}');
       }
     }
   }

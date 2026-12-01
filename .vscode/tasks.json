@@ -1,0 +1,23 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Restore Flutter Asset Check",
+      "type": "process",
+      "command": "dart",
+      "args": ["pub", "get", "--enforce-lockfile"],
+      "options": { "cwd": "${workspaceFolder}/tool/asset_check" },
+      "problemMatcher": [],
+      "hide": true
+    },
+    {
+      "label": "Flutter Asset Check",
+      "type": "process",
+      "command": "dart",
+      "args": ["run", "flutter_asset_check", "../.."],
+      "options": { "cwd": "${workspaceFolder}/tool/asset_check" },
+      "dependsOn": "Restore Flutter Asset Check",
+      "problemMatcher": []
+    }
+  ]
+}
